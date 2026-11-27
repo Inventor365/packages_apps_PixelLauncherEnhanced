@@ -39,6 +39,10 @@ object ScreenStyles {
         R.string.fragment_recents_title, R.drawable.ic_recents,
         TilePalette.TERTIARY, MaterialShapes.GEM, MaterialShapes.PENTAGON
     )
+    val YUKI_ADDONS = ScreenStyle(
+        R.string.fragment_yuki_addons_title, R.drawable.ic_yuki_addons,
+        TilePalette.PRIMARY, MaterialShapes.COOKIE_12, MaterialShapes.SOFT_BURST
+    )
     val BACKUP = ScreenStyle(
         R.string.fragment_backup_title, R.drawable.ic_backup_restore,
         TilePalette.NEUTRAL, MaterialShapes.CLOVER_4, MaterialShapes.PUFFY

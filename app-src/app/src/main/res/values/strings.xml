@@ -766,4 +766,50 @@
     <string name="changelog_installed">Installed</string>
     <string name="changelog_latest">Latest</string>
 
+    <!-- Yuki's Addons: System-wide Liquid Glass, Frosted Blur & Blur -->
+    <string name="fragment_yuki_addons_title">Yuki\'s Addons</string>
+    <string name="dashboard_yuki_addons_desc">System-wide Liquid Glass, Frosted &amp; Blur</string>
+    <string name="yuki_addons_cat_global">System-wide Glass &amp; Blur</string>
+    <string name="yuki_addons_cat_optics">Glass Optics (Live RenderEngine)</string>
+    <string name="yuki_addons_cat_systemui">Quick Settings &amp; Notification Shade</string>
+    <string name="yuki_addons_cat_launcher">Pixel Launcher (Recents &amp; App Drawer)</string>
+    <string name="yuki_addons_cat_settings">Settings UI</string>
+    <string name="yuki_addons_cat_actions">Reset</string>
+    <string name="yuki_glass_mode_follow">Follow global style</string>
+    <string name="yuki_glass_mode_off">Off</string>
+    <string name="yuki_glass_mode_blur">Standard Blur</string>
+    <string name="yuki_glass_mode_frosted">Frosted Blur (ColorOS)</string>
+    <string name="yuki_glass_mode_liquid">Liquid Glass (PLEnhanced)</string>
+    <string name="yuki_glass_enabled_title">Enable System-wide Glass &amp; Blur</string>
+    <string name="yuki_glass_enabled_summary">Apply tunable Liquid Glass, Frosted Blur, and Blur across QS, Shade, Recents, Drawer &amp; Settings</string>
+    <string name="yuki_glass_style_title">Global Blur Style</string>
+    <string name="yuki_glass_intensity_title">Global Blur Intensity</string>
+    <string name="yuki_glass_refraction_title">Edge Refraction Strength</string>
+    <string name="yuki_glass_dispersion_title">Chromatic Dispersion (RGB Prism)</string>
+    <string name="yuki_glass_depth_title">Glass Edge Depth</string>
+    <string name="yuki_glass_vibrancy_title">Color Vibrancy</string>
+    <string name="yuki_glass_rim_title">Specular Rim &amp; Glow</string>
+    <string name="yuki_glass_frost_title">Frost / Tint Density</string>
+    <string name="yuki_glass_qs_mode_title">Quick Settings Blur Style</string>
+    <string name="yuki_glass_qs_tiles_title">Glass Quick Settings Tiles</string>
+    <string name="yuki_glass_qs_tiles_summary">Render per-tile Liquid Glass or ColorOS Frosted slabs over the shade</string>
+    <string name="yuki_glass_shade_mode_title">Notification Shade Blur Style</string>
+    <string name="yuki_glass_notif_cards_title">Glass Notification Cards</string>
+    <string name="yuki_glass_notif_cards_summary">Apply glass blur to unlocked shade, lockscreen, and heads-up notification cards</string>
+    <string name="yuki_glass_dual_tone_title">Dual-tone Shade Tint</string>
+    <string name="yuki_glass_dual_tone_summary">Add subtle tonal contrast behind the notification list in Liquid Glass mode</string>
+    <string name="yuki_glass_recents_mode_title">Recents Blur Style</string>
+    <string name="yuki_glass_recents_radius_title">Recents Backdrop Blur Radius</string>
+    <string name="yuki_glass_recents_actions_title">Glass Recents Action Pills</string>
+    <string name="yuki_glass_recents_actions_summary">Style Screenshot, Select &amp; Clear All buttons with PLEnhanced Liquid/Frosted glass</string>
+    <string name="yuki_glass_drawer_mode_title">App Drawer Blur Style</string>
+    <string name="yuki_glass_drawer_radius_title">App Drawer Backdrop Blur Radius</string>
+    <string name="yuki_glass_drawer_opacity_title">App Drawer Veil Opacity</string>
+    <string name="yuki_glass_settings_mode_title">Settings UI Blur Style</string>
+    <string name="yuki_glass_settings_radius_title">Settings UI Blur Radius</string>
+    <string name="yuki_glass_settings_opacity_title">Settings Surface Veil Opacity</string>
+    <string name="yuki_glass_reset_title">Reset Yuki\'s Addons to defaults</string>
+    <string name="yuki_glass_reset_summary">Restore default Liquid Glass optics and per-surface settings</string>
+    <string name="yuki_glass_reset_done">Yuki\'s Addons restored to defaults</string>
+
 </resources>

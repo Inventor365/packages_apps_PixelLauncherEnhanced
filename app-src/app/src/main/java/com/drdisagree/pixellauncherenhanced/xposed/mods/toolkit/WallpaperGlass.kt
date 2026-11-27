@@ -482,22 +482,41 @@ object WallpaperGlass {
         val path = copy.absolutePath
         lastCopyPath = path
 
-        // First try root-free privileged ContentProvider streaming via WallpaperManager.
-        val copiedViaProvider = runCatching {
-            context.contentResolver.openInputStream(
-                com.drdisagree.pixellauncherenhanced.data.prefs.PrefsBridge.wallpaperUri
-            )?.use { input ->
-                copy.outputStream().use { output -> input.copyTo(output) }
-                copy.isFile && copy.length() > 0L
-            } ?: false
-        }.getOrDefault(false)
+        // Probe privileged ModulePrefsProvider first so built-in default wallpapers skip shell
+        // fallback completely (no phantom sh/id process, no BitmapFactory ENOENT).
+        val providerState = runCatching {
+            context.contentResolver.call(
+                com.drdisagree.pixellauncherenhanced.data.prefs.PrefsBridge.uri,
+                com.drdisagree.pixellauncherenhanced.data.prefs.PrefsBridge.METHOD_WALLPAPER_STATE,
+                null,
+                null
+            )
+        }.getOrNull()
 
-        if (copiedViaProvider) {
-            lastCopyOutput = "provider-stream (${copy.length()} bytes)"
-            decode(copy, context.applicationContext, emptyMap())
-            return
+        if (providerState != null) {
+            val hasCustom = providerState.getBoolean(
+                com.drdisagree.pixellauncherenhanced.data.prefs.PrefsBridge.KEY_WALLPAPER_IS_CUSTOM,
+                false
+            )
+            if (!hasCustom) {
+                lastCopyOutput = "provider-builtin"
+                decode(null, context.applicationContext, emptyMap())
+                return
+            }
+            val copiedViaProvider = runCatching {
+                context.contentResolver.openInputStream(
+                    com.drdisagree.pixellauncherenhanced.data.prefs.PrefsBridge.wallpaperUri
+                )?.use { input ->
+                    copy.outputStream().use { output -> input.copyTo(output) }
+                    copy.isFile && copy.length() > 0L
+                } ?: false
+            }.getOrDefault(false)
+            if (copiedViaProvider) {
+                lastCopyOutput = "provider-stream (${copy.length()} bytes)"
+                decode(copy, context.applicationContext, emptyMap())
+                return
+            }
         }
-
         val userId = Process.myUserHandle().hashCode()
         val uid = Process.myUid()
         val script = "rm -f $path; cp /data/system/users/$userId/wallpaper $path && chown $uid:$uid $path && " +
@@ -537,11 +556,12 @@ object WallpaperGlass {
         }
     }
 
-    private fun decode(copy: File, context: Context, hints: Map<Int, Rect>) {
+    private fun decode(copy: File?, context: Context, hints: Map<Int, Rect>) {
         executor.execute {
             decodedConfig = configKey(context.resources.configuration)
             val result = runCatching {
-                val decoded = BitmapFactory.decodeFile(copy.absolutePath)
+                val decoded = copy?.takeIf { it.isFile && it.length() > 0L }
+                    ?.let { BitmapFactory.decodeFile(it.absolutePath) }
                 val crop = decoded?.takeIf { hints.isNotEmpty() }?.let { displayCrop(context, it, hints) }
                 lastCrop = crop
                 lastSource = decoded?.let { "file=${it.width}x${it.height} hints=${hints.size}" } ?: "builtIn"
@@ -559,8 +579,7 @@ object WallpaperGlass {
                 small to sharp
             }.onFailure { log(this, it) }.getOrNull()
             lastDecode = result?.let { "small=${it.first.width}x${it.first.height} sharp=${it.second.width}x${it.second.height}" }
-                ?: "failed (copy exists=${copy.exists()} size=${copy.length()} readable=${copy.canRead()})"
-
+                ?: "failed (copy exists=${copy?.exists()} size=${copy?.length()} readable=${copy?.canRead()})"
             mainHandler.post {
                 loading = false
                 smallBase = result?.first

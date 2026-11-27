@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.YukiGlassPreviewPreference
+        android:key="yuki_glass_live_preview"
+        app:iconSpaceReserved="false" />
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="yuki_addons_cat_global"
+        android:title="@string/yuki_addons_cat_global"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="true"
+            android:key="yuki_glass_enabled"
+            android:summary="@string/yuki_glass_enabled_summary"
+            android:title="@string/yuki_glass_enabled_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.ListPreference
+            android:defaultValue="3"
+            android:dialogTitle="@string/yuki_glass_style_title"
+            android:entries="@array/yuki_glass_style_entries"
+            android:entryValues="@array/yuki_glass_style_values"
+            android:key="yuki_glass_style"
+            android:title="@string/yuki_glass_style_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_intensity"
+            android:title="@string/yuki_glass_intensity_title"
+            app:defaultValue="100"
+            app:iconSpaceReserved="false"
+            app:maxVal="200"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="5"
+            app:updatesContinuously="true"
+            app:valueFormat="%" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="yuki_addons_cat_optics"
+        android:title="@string/yuki_addons_cat_optics"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_refraction"
+            android:title="@string/yuki_glass_refraction_title"
+            app:defaultValue="60"
+            app:iconSpaceReserved="false"
+            app:maxVal="100"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="1"
+            app:updatesContinuously="true"
+            app:valueFormat="%" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_dispersion"
+            android:title="@string/yuki_glass_dispersion_title"
+            app:defaultValue="60"
+            app:iconSpaceReserved="false"
+            app:maxVal="100"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="1"
+            app:updatesContinuously="true"
+            app:valueFormat="%" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_depth"
+            android:title="@string/yuki_glass_depth_title"
+            app:defaultValue="100"
+            app:iconSpaceReserved="false"
+            app:maxVal="150"
+            app:minVal="20"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="5"
+            app:updatesContinuously="true"
+            app:valueFormat="%" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_vibrancy"
+            android:title="@string/yuki_glass_vibrancy_title"
+            app:defaultValue="15"
+            app:iconSpaceReserved="false"
+            app:maxVal="100"
+            app:minVal="-50"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="5"
+            app:updatesContinuously="true"
+            app:valueFormat="%" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_rim"
+            android:title="@string/yuki_glass_rim_title"
+            app:defaultValue="80"
+            app:iconSpaceReserved="false"
+            app:maxVal="100"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="1"
+            app:updatesContinuously="true"
+            app:valueFormat="%" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_frost"
+            android:title="@string/yuki_glass_frost_title"
+            app:defaultValue="50"
+            app:iconSpaceReserved="false"
+            app:maxVal="100"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="1"
+            app:updatesContinuously="true"
+            app:valueFormat="%" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="yuki_addons_cat_systemui"
+        android:title="@string/yuki_addons_cat_systemui"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.ListPreference
+            android:defaultValue="-1"
+            android:dialogTitle="@string/yuki_glass_qs_mode_title"
+            android:entries="@array/yuki_glass_surface_mode_entries"
+            android:entryValues="@array/yuki_glass_surface_mode_values"
+            android:key="yuki_glass_qs_mode"
+            android:title="@string/yuki_glass_qs_mode_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="true"
+            android:key="yuki_glass_qs_tiles"
+            android:summary="@string/yuki_glass_qs_tiles_summary"
+            android:title="@string/yuki_glass_qs_tiles_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.ListPreference
+            android:defaultValue="-1"
+            android:dialogTitle="@string/yuki_glass_shade_mode_title"
+            android:entries="@array/yuki_glass_surface_mode_entries"
+            android:entryValues="@array/yuki_glass_surface_mode_values"
+            android:key="yuki_glass_shade_mode"
+            android:title="@string/yuki_glass_shade_mode_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="true"
+            android:key="yuki_glass_notif_cards"
+            android:summary="@string/yuki_glass_notif_cards_summary"
+            android:title="@string/yuki_glass_notif_cards_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="false"
+            android:key="yuki_glass_dual_tone"
+            android:summary="@string/yuki_glass_dual_tone_summary"
+            android:title="@string/yuki_glass_dual_tone_title"
+            app:iconSpaceReserved="false" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="yuki_addons_cat_launcher"
+        android:title="@string/yuki_addons_cat_launcher"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.ListPreference
+            android:defaultValue="-1"
+            android:dialogTitle="@string/yuki_glass_recents_mode_title"
+            android:entries="@array/yuki_glass_surface_mode_entries"
+            android:entryValues="@array/yuki_glass_surface_mode_values"
+            android:key="yuki_glass_recents_mode"
+            android:title="@string/yuki_glass_recents_mode_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_recents_radius"
+            android:title="@string/yuki_glass_recents_radius_title"
+            app:defaultValue="34"
+            app:iconSpaceReserved="false"
+            app:maxVal="120"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="2"
+            app:updatesContinuously="true"
+            app:valueFormat="dp" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="true"
+            android:key="yuki_glass_recents_actions"
+            android:summary="@string/yuki_glass_recents_actions_summary"
+            android:title="@string/yuki_glass_recents_actions_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.ListPreference
+            android:defaultValue="-1"
+            android:dialogTitle="@string/yuki_glass_drawer_mode_title"
+            android:entries="@array/yuki_glass_surface_mode_entries"
+            android:entryValues="@array/yuki_glass_surface_mode_values"
+            android:key="yuki_glass_drawer_mode"
+            android:title="@string/yuki_glass_drawer_mode_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_drawer_radius"
+            android:title="@string/yuki_glass_drawer_radius_title"
+            app:defaultValue="34"
+            app:iconSpaceReserved="false"
+            app:maxVal="120"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="2"
+            app:updatesContinuously="true"
+            app:valueFormat="dp" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_drawer_opacity"
+            android:title="@string/yuki_glass_drawer_opacity_title"
+            app:defaultValue="45"
+            app:iconSpaceReserved="false"
+            app:maxVal="100"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="5"
+            app:updatesContinuously="true"
+            app:valueFormat="%" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="yuki_addons_cat_settings"
+        android:title="@string/yuki_addons_cat_settings"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.ListPreference
+            android:defaultValue="-1"
+            android:dialogTitle="@string/yuki_glass_settings_mode_title"
+            android:entries="@array/yuki_glass_surface_mode_entries"
+            android:entryValues="@array/yuki_glass_surface_mode_values"
+            android:key="yuki_glass_settings_mode"
+            android:title="@string/yuki_glass_settings_mode_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_settings_radius"
+            android:title="@string/yuki_glass_settings_radius_title"
+            app:defaultValue="34"
+            app:iconSpaceReserved="false"
+            app:maxVal="100"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="2"
+            app:updatesContinuously="true"
+            app:valueFormat="dp" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="yuki_glass_settings_opacity"
+            android:title="@string/yuki_glass_settings_opacity_title"
+            app:defaultValue="76"
+            app:iconSpaceReserved="false"
+            app:maxVal="100"
+            app:minVal="40"
+            app:showDefaultIndicator="true"
+            app:showResetButton="true"
+            app:tickInterval="2"
+            app:updatesContinuously="true"
+            app:valueFormat="%" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="yuki_addons_cat_actions"
+        android:title="@string/yuki_addons_cat_actions"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="yuki_glass_reset_defaults"
+            android:summary="@string/yuki_glass_reset_summary"
+            android:title="@string/yuki_glass_reset_title"
+            app:iconSpaceReserved="false" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+</PreferenceScreen>

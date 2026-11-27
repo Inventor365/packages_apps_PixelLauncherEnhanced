@@ -35,6 +35,7 @@ class ModulePrefsProvider : ContentProvider() {
             }
 
             PrefsBridge.METHOD_READ -> read(arg)
+            PrefsBridge.METHOD_WALLPAPER_STATE -> queryWallpaperState()
             else -> null
         }
     }
@@ -50,6 +51,20 @@ class ModulePrefsProvider : ContentProvider() {
         } else {
             PrefsBridge.encode(mapOf(key to value), emptyList())
         }
+    }
+
+    private fun queryWallpaperState(): Bundle {
+        val ctx = context ?: return Bundle().apply { putBoolean(PrefsBridge.KEY_WALLPAPER_IS_CUSTOM, false) }
+        val token = Binder.clearCallingIdentity()
+        val hasCustom = try {
+            val wm = android.app.WallpaperManager.getInstance(ctx)
+            wm.getWallpaperFile(android.app.WallpaperManager.FLAG_SYSTEM)?.use { true } ?: false
+        } catch (_: Throwable) {
+            false
+        } finally {
+            Binder.restoreCallingIdentity(token)
+        }
+        return Bundle().apply { putBoolean(PrefsBridge.KEY_WALLPAPER_IS_CUSTOM, hasCustom) }
     }
 
     private fun write(extras: Bundle) {
@@ -72,10 +87,14 @@ class ModulePrefsProvider : ContentProvider() {
         val context = context ?: return null
         val segments = uri.pathSegments
         if (segments.size == 1 && segments[0] == PrefsBridge.WALLPAPER_PATH) {
-            return runCatching {
+            val token = Binder.clearCallingIdentity()
+            return try {
                 val wm = android.app.WallpaperManager.getInstance(context)
                 wm.getWallpaperFile(android.app.WallpaperManager.FLAG_SYSTEM)
-            }.getOrNull() ?: throw FileNotFoundException("System wallpaper unavailable")
+                    ?: throw FileNotFoundException("Built-in wallpaper active")
+            } finally {
+                Binder.restoreCallingIdentity(token)
+            }
         }
         if (segments.size != 2 || segments[0] != PrefsBridge.CUSTOM_ICON_PATH) throw FileNotFoundException(uri.toString())
         val key = segments[1]

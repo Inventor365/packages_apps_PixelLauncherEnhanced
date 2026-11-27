@@ -17,6 +17,7 @@ import com.drdisagree.pixellauncherenhanced.ui.fragments.WidgetMods
 import com.drdisagree.pixellauncherenhanced.ui.fragments.FolderMods
 import com.drdisagree.pixellauncherenhanced.ui.fragments.DockSpacingMods
 import com.drdisagree.pixellauncherenhanced.ui.fragments.DockMods
+import com.drdisagree.pixellauncherenhanced.ui.fragments.YukiAddonsMods
 import org.xmlpull.v1.XmlPullParser
 import java.util.Locale
 
@@ -34,6 +35,7 @@ object SettingsIndex {
         SettingsScreen(R.xml.icons_mods, R.string.fragment_icons_title, IconsMods::class.java),
         SettingsScreen(R.xml.gestures_mods, R.string.fragment_gestures_title, GesturesMods::class.java),
         SettingsScreen(R.xml.recents_mods, R.string.fragment_recents_title, RecentsMods::class.java),
+        SettingsScreen(R.xml.yuki_addons_mods, R.string.fragment_yuki_addons_title, YukiAddonsMods::class.java),
         SettingsScreen(R.xml.backup_restore, R.string.fragment_backup_title, BackupRestore::class.java),
         SettingsScreen(R.xml.miscellaneous_mods, R.string.fragment_advanced_title, MiscellaneousMods::class.java)
     )

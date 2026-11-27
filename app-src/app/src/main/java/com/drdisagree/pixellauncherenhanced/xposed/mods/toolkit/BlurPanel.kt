@@ -96,7 +96,8 @@ class BlurPanel(private val host: View) {
         tintColor: Int,
         roundBottom: Boolean = true,
         outline: GlassStyle? = null,
-        cornerRadii: FloatArray? = null
+        cornerRadii: FloatArray? = null,
+        material: Int = 0
     ) {
         if (rect.isEmpty) return
 
@@ -141,9 +142,13 @@ class BlurPanel(private val host: View) {
         if (visibleBlurRadius >= 0.5f && regionAlpha > 0f) {
             val blur = wallpaperBlur ?: (host.callMethodSilently("getViewRootImpl")
                 .callMethodSilently("createBackgroundBlurDrawable") as? Drawable)
-                ?.also { wallpaperBlur = it }
+                ?.also {
+                    it.callMethodSilently("setApplyRenderNodeAlpha", true)
+                    wallpaperBlur = it
+                }
 
             blur?.apply {
+                callMethodSilently("setMaterial", material)
                 blurBounds.set(
                     rect.left.roundToInt(),
                     rect.top.roundToInt(),

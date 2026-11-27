@@ -49,6 +49,7 @@ import com.drdisagree.pixellauncherenhanced.xposed.mods.ThemedIconsColor
 import com.drdisagree.pixellauncherenhanced.xposed.mods.TopShadow
 import com.drdisagree.pixellauncherenhanced.xposed.mods.WallpaperZoom
 import com.drdisagree.pixellauncherenhanced.xposed.mods.BroadcastHook
+import com.drdisagree.pixellauncherenhanced.xposed.mods.YukiSystemBlurMod
 
 object EntryList {
 
@@ -100,6 +101,7 @@ object EntryList {
         DisableDock::class.java,
         IconPacks::class.java,
         IconShapes::class.java,
+        YukiSystemBlurMod::class.java,
     )
 
     fun getEntries(packageName: String): ArrayList<Class<out ModPack>> {
