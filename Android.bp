@@ -1,0 +1,26 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_com.drdisagree.pixellauncherenhanced",
+    system_ext_specific: true,
+    sub_dir: "permissions",
+    src: "privapp_whitelist_com.drdisagree.pixellauncherenhanced.xml",
+    filename_from_src: true,
+}
+
+android_app_import {
+    name: "PixelLauncherEnhanced",
+    apk: "prebuilt/PixelLauncherEnhanced.apk",
+    certificate: "platform",
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: [
+        "ple-hook-runtime",
+        "privapp_whitelist_com.drdisagree.pixellauncherenhanced",
+    ],
+}

@@ -1,0 +1,6 @@
+app-src/.gradle/
+app-src/.kotlin/
+app-src/.idea/
+app-src/build/
+app-src/app/build/
+app-src/local.properties

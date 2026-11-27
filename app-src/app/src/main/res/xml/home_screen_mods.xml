@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PageHeaderPreference
+        android:key="page_header_home"
+        app:iconSpaceReserved="false" />
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="xposed_home_screen_layout"
+        android:icon="@drawable/ic_section_layout"
+        android:title="@string/section_layout_title"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="xposed_desktopgridcolumns"
+            android:title="@string/homescreen_columns_title"
+            app:defaultValue="0"
+            app:iconSpaceReserved="false"
+            app:maxVal="20"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:hideValueOnDefault="true"
+            app:showResetButton="true"
+            app:tickInterval="1" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SliderPreference
+            android:key="xposed_desktopgridrows"
+            android:title="@string/homescreen_rows_title"
+            app:defaultValue="0"
+            app:iconSpaceReserved="false"
+            app:maxVal="20"
+            app:minVal="0"
+            app:showDefaultIndicator="true"
+            app:hideValueOnDefault="true"
+            app:showResetButton="true"
+            app:tickInterval="1" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="true"
+            android:key="xposed_desktopiconlabels"
+            android:title="@string/desktop_icon_labels_title"
+            app:iconSpaceReserved="false" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="xposed_home_screen_pages"
+        android:icon="@drawable/ic_section_pages"
+        android:title="@string/section_pages_title"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.ListPreference
+            android:defaultValue="none"
+            android:dialogTitle="@string/page_transition_title"
+            android:entries="@array/page_transition_str"
+            android:entryValues="@array/page_transition_value"
+            android:key="xposed_homepagetransition"
+            android:title="@string/page_transition_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="false"
+            android:key="xposed_homeendlessscrolling"
+            android:summary="@string/endless_scrolling_desc"
+            android:title="@string/endless_scrolling_title"
+            app:iconSpaceReserved="false" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="xposed_home_screen_quickspace"
+        android:icon="@drawable/ic_section_quickspace"
+        android:title="@string/section_quickspace_title"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:key="xposed_hideataglance"
+            android:summary="@string/hide_at_a_glance_desc"
+            android:title="@string/hide_at_a_glance_title"
+            app:showUnstableBadge="true"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.ListPreference
+            android:defaultValue="off"
+            android:dialogTitle="@string/smartspace_background_title"
+            android:entries="@array/panel_background_str"
+            android:entryValues="@array/panel_background_value"
+            android:key="xposed_smartspacebackground"
+            android:summary="@string/smartspace_background_desc"
+            android:title="@string/smartspace_background_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceMenu
+            android:key="glass_editor_link_smartspace"
+            android:summary="@string/glass_editor_link_desc"
+            android:title="@string/glass_editor_link_title"
+            app:fragment="com.drdisagree.pixellauncherenhanced.ui.fragments.GlassEditor"
+            app:iconSpaceReserved="false">
+            <extra
+                android:name="glass_target"
+                android:value="smartspace" />
+        </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceMenu>
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="xposed_home_screen_general"
+        android:icon="@drawable/ic_section_general"
+        android:title="@string/section_general_title"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:key="xposed_locklayout"
+            android:summaryOff="@string/lock_layout_desc_off"
+            android:summaryOn="@string/lock_layout_desc_on"
+            android:title="@string/lock_layout_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:key="xposed_togglelocklayoutinoptionspopup"
+            android:title="@string/toggle_lock_layout_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="true"
+            android:key="xposed_allowwallpaperzooming"
+            android:summary="@string/allow_wallpaper_zooming_summary"
+            android:title="@string/allow_wallpaper_zooming"
+            app:iconSpaceReserved="false" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="xposed_home_screen_statusbar"
+        android:icon="@drawable/ic_section_statusbar"
+        android:title="@string/section_statusbar_title"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="false"
+            android:key="xposed_launcherhidestatusbar"
+            android:summary="@string/hide_launcher_statusbar_desc"
+            android:title="@string/hide_launcher_statusbar_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="false"
+            android:key="xposed_launcherhidetopshadow"
+            android:summary="@string/hide_launcher_top_shadow_desc"
+            android:title="@string/hide_launcher_top_shadow_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="false"
+            android:key="xposed_launcherdarkstatusbar"
+            android:title="@string/dark_launcher_statusbar_title"
+            app:iconSpaceReserved="false" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory
+        android:key="xposed_home_screen_page_indicator"
+        android:icon="@drawable/ic_section_page_indicator"
+        android:title="@string/section_page_indicator_title"
+        app:iconSpaceReserved="false">
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="false"
+            android:key="xposed_launcherhidepageindicator"
+            android:title="@string/hide_launcher_page_indicator_title"
+            app:iconSpaceReserved="false" />
+
+        <com.drdisagree.pixellauncherenhanced.ui.preferences.SwitchPreference
+            android:defaultValue="false"
+            android:key="xposed_launcherdarkpageindicator"
+            android:title="@string/dark_launcher_page_indicator_title"
+            app:iconSpaceReserved="false" />
+
+    </com.drdisagree.pixellauncherenhanced.ui.preferences.PreferenceCategory>
+
+</PreferenceScreen>
