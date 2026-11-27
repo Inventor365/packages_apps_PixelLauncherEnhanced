@@ -1,0 +1,55 @@
+package com.drdisagree.pixellauncherenhanced.xposed.utils
+
+import android.annotation.SuppressLint
+import com.drdisagree.pixellauncherenhanced.xposed.prefs.XPrefs.Xprefs
+import com.drdisagree.pixellauncherenhanced.xposed.prefs.XPrefs
+import java.util.Calendar
+
+object BootLoopProtector {
+
+    const val LOAD_TIME_KEY_KEY = "packageLastLoad_"
+    const val PACKAGE_STRIKE_KEY_KEY = "packageStrike_"
+
+    @SuppressLint("ApplySharedPref")
+    fun isBootLooped(packageName: String): Boolean {
+        if (!XPrefs.isInitialized) return false
+
+        val loadTimeKey = "$LOAD_TIME_KEY_KEY$packageName"
+        val strikeKey = "$PACKAGE_STRIKE_KEY_KEY$packageName"
+        val currentTime = Calendar.getInstance().time.time
+        val lastLoadTime = Xprefs.getLong(loadTimeKey, 0)
+        var strikeCount = Xprefs.getInt(strikeKey, 0)
+
+        if (currentTime - lastLoadTime > 40000) {
+            Xprefs.edit()
+                .putLong(loadTimeKey, currentTime)
+                .putInt(strikeKey, 0)
+                .commit()
+        } else if (strikeCount >= 3) {
+            return true
+        } else {
+            Xprefs.edit()
+                .putInt(strikeKey, ++strikeCount)
+                .commit()
+        }
+
+        return false
+    }
+
+    @SuppressLint("ApplySharedPref")
+    fun resetCounter(packageName: String) {
+        if (!XPrefs.isInitialized) return
+
+        try {
+            val loadTimeKey = "$LOAD_TIME_KEY_KEY$packageName"
+            val strikeKey = "$PACKAGE_STRIKE_KEY_KEY$packageName"
+            val currentTime = Calendar.getInstance().time.time
+
+            Xprefs.edit()
+                .putLong(loadTimeKey, currentTime)
+                .putInt(strikeKey, 0)
+                .commit()
+        } catch (_: Throwable) {
+        }
+    }
+}

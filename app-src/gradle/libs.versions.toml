@@ -1,0 +1,53 @@
+[versions]
+agp = "9.4.1"
+circleimageview = "3.1.0"
+commonmark = "0.30.1"
+konfettiXml = "2.0.5"
+kotlin = "2.4.20"
+coreKtx = "1.19.1"
+coreSplashscreen = "1.2.0"
+appcompat = "1.8.0"
+material = "1.14.0"
+graphicsShapes = "1.1.0"
+activity = "1.13.0"
+constraintlayout = "2.2.2"
+kotlinxCoroutinesAndroid = "1.11.0"
+libsuVersion = "6.0.0"
+navigationFragment = "2.10.2"
+navigationFragmentKtx = "2.10.2"
+navigationUiKtx = "2.10.2"
+preferenceKtx = "1.2.1"
+recyclerview = "1.4.0"
+recyclerviewSelection = "1.2.0"
+libxposedApi = "102.0.0"
+libxposedService = "102.0.0"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreen" }
+androidx-navigation-fragment = { group = "androidx.navigation", name = "navigation-fragment", version.ref = "navigationFragment" }
+androidx-navigation-fragment-ktx = { module = "androidx.navigation:navigation-fragment-ktx", version.ref = "navigationFragmentKtx" }
+androidx-navigation-ui-ktx = { module = "androidx.navigation:navigation-ui-ktx", version.ref = "navigationUiKtx" }
+androidx-preference-ktx = { module = "androidx.preference:preference-ktx", version.ref = "preferenceKtx" }
+androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "recyclerview" }
+androidx-recyclerview-selection = { module = "androidx.recyclerview:recyclerview-selection", version.ref = "recyclerviewSelection" }
+commonmark = { module = "org.commonmark:commonmark", version.ref = "commonmark" }
+commonmark-ext-autolink = { module = "org.commonmark:commonmark-ext-autolink", version.ref = "commonmark" }
+circleimageview = { module = "de.hdodenhof:circleimageview", version.ref = "circleimageview" }
+konfetti-xml = { module = "nl.dionsegijn:konfetti-xml", version.ref = "konfettiXml" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "kotlinxCoroutinesAndroid" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+androidx-graphics-shapes = { group = "androidx.graphics", name = "graphics-shapes", version.ref = "graphicsShapes" }
+su-core = { module = "com.github.topjohnwu.libsu:core", version.ref = "libsuVersion" }
+su-nio = { module = "com.github.topjohnwu.libsu:nio", version.ref = "libsuVersion" }
+su-service = { module = "com.github.topjohnwu.libsu:service", version.ref = "libsuVersion" }
+libxposed-api = { module = "io.github.libxposed:api", version.ref = "libxposedApi" }
+libxposed-service = { module = "io.github.libxposed:service", version.ref = "libxposedService" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+

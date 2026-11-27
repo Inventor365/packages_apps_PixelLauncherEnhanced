@@ -1,0 +1,15 @@
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+java_library {
+    name: "ple-hook-runtime",
+    srcs: ["src/**/*.java"],
+    installable: true,
+    system_ext_specific: true,
+    platform_apis: true,
+    java_version: "17",
+    optimize: {
+        enabled: false,
+    },
+}
