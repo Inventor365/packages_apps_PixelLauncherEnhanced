@@ -64,7 +64,7 @@ class YukiSystemBlurMod(context: Context) : ModPack(context) {
         return runCatching { (spGetInt?.invoke(null, prop, def) as? Int) ?: def }.getOrDefault(def)
     }
 
-    private fun isEnabled(): Boolean = sysInt(PROP_ENABLED, 1) != 0
+    private fun isEnabled(): Boolean = sysInt(PROP_ENABLED, 0) != 0
 
     private fun globalStyle(): Int = if (isEnabled()) sysInt(PROP_STYLE, MODE_LIQUID).coerceIn(0, 3) else MODE_OFF
 

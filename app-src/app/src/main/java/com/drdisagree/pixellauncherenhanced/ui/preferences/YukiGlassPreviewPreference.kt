@@ -109,7 +109,7 @@ class YukiGlassPreviewPreference(context: Context, attrs: AttributeSet?) : Prefe
 
         fun refreshFromSettings() {
             val cr = context.contentResolver
-            val enabled = Settings.Secure.getInt(cr, "yuki_glass_enabled", 1) != 0
+            val enabled = Settings.Secure.getInt(cr, "yuki_glass_enabled", 0) != 0
             mode = if (enabled) Settings.Secure.getInt(cr, "yuki_glass_style", 3).coerceIn(0, 3) else 0
             intensity = Settings.Secure.getInt(cr, "yuki_glass_intensity", 100).coerceIn(0, 200)
             refraction = Settings.Secure.getInt(cr, "yuki_glass_refraction", 60).coerceIn(0, 100)

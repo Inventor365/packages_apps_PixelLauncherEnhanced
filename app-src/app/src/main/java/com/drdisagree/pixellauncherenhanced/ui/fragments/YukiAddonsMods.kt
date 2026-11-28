@@ -149,7 +149,7 @@ class YukiAddonsMods : ControlledPreferenceFragmentCompat() {
 
     companion object {
         private val BOOL_DEFAULTS = linkedMapOf(
-            "yuki_glass_enabled" to true,
+            "yuki_glass_enabled" to false,
             "yuki_glass_qs_tiles" to true,
             "yuki_glass_notif_cards" to true,
             "yuki_glass_dual_tone" to false,
