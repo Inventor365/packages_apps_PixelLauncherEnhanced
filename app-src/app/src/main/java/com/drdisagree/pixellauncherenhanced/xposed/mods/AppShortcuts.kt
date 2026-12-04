@@ -2,6 +2,8 @@ package com.drdisagree.pixellauncherenhanced.xposed.mods
 
 import com.drdisagree.pixellauncherenhanced.xposed.reflection.getExtraFieldSilently
 import com.drdisagree.pixellauncherenhanced.xposed.reflection.setExtraField
+import android.app.ActivityOptions
+import android.graphics.Rect
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -11,6 +13,7 @@ import android.net.Uri
 import android.os.Process
 import android.os.UserHandle
 import android.view.View
+import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.TextView
@@ -92,9 +95,14 @@ class AppShortcuts(context: Context) : ModPack(context) {
         appInfoShortcutClass
             .hookMethod("onClick")
             .runBefore { param ->
-                val action = param.thisObject.getExtraFieldSilently(ACTION_KEY) as? Action
-                    ?: return@runBefore
                 val view = param.args[0] as? View ?: return@runBefore
+                val action = param.thisObject.getExtraFieldSilently(ACTION_KEY) as? Action
+                if (action == null) {
+                    if (handleRecentsAppInfoClick(param.thisObject, view)) {
+                        param.result = null
+                    }
+                    return@runBefore
+                }
 
                 findClass("com.android.launcher3.AbstractFloatingView", suppressError = true)
                     .callStaticMethodSilently(
@@ -358,6 +366,75 @@ class AppShortcuts(context: Context) : ModPack(context) {
         }
     }
 
+    /**
+     * Ends Recents LiveTile cleanly before launching App Info from the Recents task menu.
+     * Without ending the active RecentsAnimationController first, starting Settings triggers
+     * RecentsTransitionHandler.merge -> AbsSwipeUpHandler.onInvalidTasksAppeared which finishes
+     * back to the paused app or races with QuickstepTransitionManager's RemoteTransition.
+     */
+    private fun handleRecentsAppInfoClick(shortcut: Any, view: View): Boolean {
+        // R8 merges AppInfo (c == 0) with Private Space Install/Uninstall in NexusLauncher.
+        val r8ClassId = shortcut.getFieldSilently("c") as? Int ?: 0
+        if (r8ClassId != 0) return false
+
+        val target = shortcut.getFieldSilently("mTarget") ?: return false
+        val itemInfo = shortcut.getFieldSilently("mItemInfo") ?: return false
+        val originalView = shortcut.getFieldSilently("mOriginalView") as? View
+        val itemType = itemInfo.getFieldSilently("itemType") as? Int
+        val isRecentsTask = itemType == ITEM_TYPE_TASK
+                || (originalView != null && originalView.javaClass.name.endsWith("TaskView"))
+        if (!isRecentsTask) return false
+
+        val componentName = (itemInfo.callMethodSilently("getTargetComponent") as? ComponentName)
+            ?: (itemInfo.getFieldSilently("componentName") as? ComponentName)
+            ?: return false
+        val user = itemInfo.user()
+        val ctx = view.context
+        val loc = IntArray(2)
+        view.getLocationOnScreen(loc)
+        val sourceBounds = Rect(loc[0], loc[1], loc[0] + view.width, loc[1] + view.height)
+
+        findClass("com.android.launcher3.AbstractFloatingView", suppressError = true)
+            .callStaticMethodSilently("closeAllOpenViews", target)
+
+        val launchDetails = Runnable {
+            runCatching {
+                ctx.getSystemService(LauncherApps::class.java)
+                    .startAppDetailsActivity(
+                        componentName,
+                        user,
+                        sourceBounds,
+                        ActivityOptions.makeBasic().toBundle()
+                    )
+            }.onFailure {
+                log(this@AppShortcuts, it)
+            }
+        }
+
+        val recentsView = (originalView?.parent as? ViewGroup)
+            ?.takeIf { it.javaClass.name.endsWith("RecentsView") }
+            ?: (target.callMethodSilently("getOverviewPanel") as? ViewGroup)
+        if (recentsView != null) {
+            val finishAndLaunch = Runnable {
+                runCatching {
+                    recentsView.callMethod("finishRecentsAnimation", true, false, launchDetails)
+                }.recoverCatching {
+                    recentsView.callMethod("finishRecentsAnimation", true, launchDetails)
+                }.onFailure {
+                    launchDetails.run()
+                }
+            }
+            runCatching {
+                recentsView.callMethod("switchToScreenshot", finishAndLaunch)
+            }.onFailure {
+                finishAndLaunch.run()
+            }
+        } else {
+            launchDetails.run()
+        }
+        return true
+    }
+
     private fun dismissTaskView(taskView: View?) {
         val recentsView = taskView?.parent ?: return
         val recentsViewClass =
@@ -418,6 +495,7 @@ class AppShortcuts(context: Context) : ModPack(context) {
         private const val EXTRA_HOME = "home"
         private const val EXTRA_SHORTCUT_ID = "shortcut_id"
         private const val ITEM_TYPE_APPLICATION = 0
+        private const val ITEM_TYPE_TASK = 7
         private const val ITEM_TYPE_DEEP_SHORTCUT = 6
         private val HOME_CONTAINERS = setOf(-100, -101, -103)
     }
