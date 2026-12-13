@@ -37,7 +37,7 @@ class HomePage : ControlledPreferenceFragmentCompat() {
 
             setOnPreferenceClickListener {
                 if (!AppUtils.isPixelLauncherSelected) {
-                    AppUtils.openQuickSwitch(requireContext())
+                    AppUtils.openLauncherSettings(requireContext())
                 } else {
                     HookCheckPreference.showHelp(requireContext())
                 }

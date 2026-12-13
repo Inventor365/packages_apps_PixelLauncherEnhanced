@@ -9,10 +9,9 @@ import com.drdisagree.pixellauncherenhanced.data.common.Constants.PIXEL_LAUNCHER
 
 object AppUtils {
 
-    private const val QUICKSWITCH_PROP = "persist.sys.default_launcher"
-    private const val QUICKSWITCH_PIXEL_LAUNCHER = 1
-    private const val QUICKSWITCH_ACTION = "org.lunaris.settings.action.QUICKSWITCH"
-    private const val QUICKSWITCH_ACTIVITY = "com.android.settings.Settings\$QuickSwitchActivity"
+    private const val LAUNCHER_PROP = "persist.sys.default_launcher"
+    private const val LAUNCHER_PIXEL = 1
+
     val isPixelLauncher: Boolean
         get() = isPixelLauncherSelected
 
@@ -23,7 +22,7 @@ object AppUtils {
         get() = isAppInstalled(PIXEL_LAUNCHER_PACKAGE)
 
     val isPixelLauncherSelected: Boolean
-        get() = getQuickSwitchLauncherIndex() == QUICKSWITCH_PIXEL_LAUNCHER && isPixelLauncherInstalled
+        get() = getActiveLauncherIndex() == LAUNCHER_PIXEL && isPixelLauncherInstalled
 
     val isPixelLauncherHome: Boolean
         get() = runCatching {
@@ -32,39 +31,19 @@ object AppUtils {
             resolved?.activityInfo?.packageName == PIXEL_LAUNCHER_PACKAGE
         }.getOrDefault(false)
 
-    fun getQuickSwitchLauncherIndex(): Int {
+    fun getActiveLauncherIndex(): Int {
         return runCatching {
             val spClass = Class.forName("android.os.SystemProperties")
             val getInt = spClass.getMethod("getInt", String::class.java, Int::class.javaPrimitiveType)
-            getInt.invoke(null, QUICKSWITCH_PROP, 0) as Int
-        }.getOrDefault(0)
+            getInt.invoke(null, LAUNCHER_PROP, LAUNCHER_PIXEL) as Int
+        }.getOrDefault(LAUNCHER_PIXEL)
     }
 
-    fun openQuickSwitch(context: Context) {
-        val actionIntent = Intent(QUICKSWITCH_ACTION).apply {
-            setPackage("com.android.settings")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        val explicitIntent = Intent().apply {
-            setClassName("com.android.settings", QUICKSWITCH_ACTIVITY)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        val singularityIntent = Intent().apply {
-            setClassName("com.android.settings", "com.android.settings.Settings\$LunarisSettingsActivity")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
+    fun openLauncherSettings(context: Context) {
         runCatching {
-            context.startActivity(actionIntent)
-        }.recoverCatching {
-            context.startActivity(explicitIntent)
-        }.recoverCatching {
-            context.startActivity(singularityIntent)
-        }.onFailure {
-            runCatching {
-                context.startActivity(
-                    Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-            }
+            context.startActivity(
+                Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
         }
     }
 

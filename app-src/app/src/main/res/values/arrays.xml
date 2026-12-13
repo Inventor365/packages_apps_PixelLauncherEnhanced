@@ -139,4 +139,34 @@
         <item>zoom</item>
     </string-array>
 
+    <string-array name="yuki_glass_style_entries" translatable="false">
+        <item>@string/yuki_glass_mode_off</item>
+        <item>@string/yuki_glass_mode_blur</item>
+        <item>@string/yuki_glass_mode_frosted</item>
+        <item>@string/yuki_glass_mode_liquid</item>
+    </string-array>
+
+    <string-array name="yuki_glass_style_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
+    <string-array name="yuki_glass_surface_mode_entries" translatable="false">
+        <item>@string/yuki_glass_mode_follow</item>
+        <item>@string/yuki_glass_mode_off</item>
+        <item>@string/yuki_glass_mode_blur</item>
+        <item>@string/yuki_glass_mode_frosted</item>
+        <item>@string/yuki_glass_mode_liquid</item>
+    </string-array>
+
+    <string-array name="yuki_glass_surface_mode_values" translatable="false">
+        <item>-1</item>
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+
 </resources>

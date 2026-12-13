@@ -1,6 +1,6 @@
 # Pixel Launcher Enhanced (ROM Integration)
 
-ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (v2.1.4)** for Lunaris AOSP (`16.2` / `bp4a`), designed specifically for Pixel Launcher (`com.google.android.apps.nexuslauncher`) alongside Quick Switch.
+ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.18-yuki`, built from upstream `323007a`)** for YukiVerse / PixelOS 17, designed specifically for Pixel Launcher (`com.google.android.apps.nexuslauncher`).
 
 ---
 
@@ -10,7 +10,8 @@ All core features, mod packs, UI/UX, glass shaders, icon/shape editors, previews
 
 - **Original Author:** [Mahmud0808 (DrDisagree)](https://github.com/Mahmud0808)
 - **Original Repository:** [https://github.com/Mahmud0808/PixelLauncherEnhanced](https://github.com/Mahmud0808/PixelLauncherEnhanced)
-- **Upstream Base Version:** [v2.1.4](https://github.com/Mahmud0808/PixelLauncherEnhanced/releases/tag/v2.1.4)
+- **Upstream Commit:** [`323007a`](https://github.com/Mahmud0808/PixelLauncherEnhanced/commit/323007a0c298894776b7ca60f8958e5ca866763e) (112 commits ahead of `v2.1.4`, including resizable folders, Compose menu glass, Smart Drawer rework, and Battery Saver solid backgrounds)
+- **ROM Integration & Unreleased Build:** **Made with love by @Yuki** (Yuki's Addons system-wide blur tuning UI, Recents/App Drawer glass hooks, and ROM-native LSPosed-free runtime)
 - **Original Community & Support:** [Telegram (@DrDsProjects)](https://t.me/DrDsProjects) · [Crowdin Translators](https://crowdin.com/project/pixellauncher-enhanced)
 
 Additional ROM ecosystem credits:

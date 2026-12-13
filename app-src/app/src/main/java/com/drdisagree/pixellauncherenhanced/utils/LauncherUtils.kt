@@ -17,7 +17,7 @@ object LauncherUtils {
     fun Context.restartLauncher() {
         if (!AppUtils.isPixelLauncherSelected) {
             Messages.show(this, getString(R.string.pixel_launcher_not_selected_status))
-            AppUtils.openQuickSwitch(this)
+            AppUtils.openLauncherSettings(this)
             return
         }
 

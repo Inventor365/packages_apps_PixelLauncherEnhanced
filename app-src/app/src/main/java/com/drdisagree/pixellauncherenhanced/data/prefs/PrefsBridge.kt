@@ -10,6 +10,8 @@ object PrefsBridge {
     const val METHOD_WRITE = "write"
     const val METHOD_SYNC = "sync"
     const val METHOD_READ = "read"
+    const val METHOD_WALLPAPER_STATE = "wallpaper_state"
+    const val KEY_WALLPAPER_IS_CUSTOM = "is_custom"
     const val CUSTOM_ICON_PATH = "customicon"
     const val CHANGES_PATH = "changed"
     const val WALLPAPER_PATH = "wallpaper"

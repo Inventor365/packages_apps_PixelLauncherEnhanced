@@ -70,6 +70,7 @@ object WallpaperGlass {
     private const val SQRT_HALF = 0.70710677f
     private const val MASK_BLUR = 0.3f
     private const val MASK_RAMP = 1.7f
+    private const val MASK_EDGE_MAX_DP = 4f
     private const val SHADOW_BLUR_DP = 4f
     private const val SHADOW_SIZE_RATIO = 0.08f
     private const val SHADOW_DX_RATIO = 0.25f
@@ -110,6 +111,7 @@ object WallpaperGlass {
     private val canvasInverse = Matrix()
     private val canvasShaderMatrix = Matrix()
     private val canvasMatrix = Matrix()
+    private val viewMatrix = Matrix()
     private val shaderSource = RectF()
     private val shaderTarget = RectF()
     private var iconLiquidShader: RuntimeShader? = null
@@ -482,22 +484,41 @@ object WallpaperGlass {
         val path = copy.absolutePath
         lastCopyPath = path
 
-        // First try root-free privileged ContentProvider streaming via WallpaperManager.
-        val copiedViaProvider = runCatching {
-            context.contentResolver.openInputStream(
-                com.drdisagree.pixellauncherenhanced.data.prefs.PrefsBridge.wallpaperUri
-            )?.use { input ->
-                copy.outputStream().use { output -> input.copyTo(output) }
-                copy.isFile && copy.length() > 0L
-            } ?: false
-        }.getOrDefault(false)
+        // Probe privileged ModulePrefsProvider first so built-in default wallpapers skip shell
+        // fallback completely (no phantom sh/id process, no BitmapFactory ENOENT).
+        val providerState = runCatching {
+            context.contentResolver.call(
+                com.drdisagree.pixellauncherenhanced.data.prefs.PrefsBridge.uri,
+                com.drdisagree.pixellauncherenhanced.data.prefs.PrefsBridge.METHOD_WALLPAPER_STATE,
+                null,
+                null
+            )
+        }.getOrNull()
 
-        if (copiedViaProvider) {
-            lastCopyOutput = "provider-stream (${copy.length()} bytes)"
-            decode(copy, context.applicationContext, emptyMap())
-            return
+        if (providerState != null) {
+            val hasCustom = providerState.getBoolean(
+                com.drdisagree.pixellauncherenhanced.data.prefs.PrefsBridge.KEY_WALLPAPER_IS_CUSTOM,
+                false
+            )
+            if (!hasCustom) {
+                lastCopyOutput = "provider-builtin"
+                decode(null, context.applicationContext, emptyMap())
+                return
+            }
+            val copiedViaProvider = runCatching {
+                context.contentResolver.openInputStream(
+                    com.drdisagree.pixellauncherenhanced.data.prefs.PrefsBridge.wallpaperUri
+                )?.use { input ->
+                    copy.outputStream().use { output -> input.copyTo(output) }
+                    copy.isFile && copy.length() > 0L
+                } ?: false
+            }.getOrDefault(false)
+            if (copiedViaProvider) {
+                lastCopyOutput = "provider-stream (${copy.length()} bytes)"
+                decode(copy, context.applicationContext, emptyMap())
+                return
+            }
         }
-
         val userId = Process.myUserHandle().hashCode()
         val uid = Process.myUid()
         val script = "rm -f $path; cp /data/system/users/$userId/wallpaper $path && chown $uid:$uid $path && " +
@@ -537,11 +558,12 @@ object WallpaperGlass {
         }
     }
 
-    private fun decode(copy: File, context: Context, hints: Map<Int, Rect>) {
+    private fun decode(copy: File?, context: Context, hints: Map<Int, Rect>) {
         executor.execute {
             decodedConfig = configKey(context.resources.configuration)
             val result = runCatching {
-                val decoded = BitmapFactory.decodeFile(copy.absolutePath)
+                val decoded = copy?.takeIf { it.isFile && it.length() > 0L }
+                    ?.let { BitmapFactory.decodeFile(it.absolutePath) }
                 val crop = decoded?.takeIf { hints.isNotEmpty() }?.let { displayCrop(context, it, hints) }
                 lastCrop = crop
                 lastSource = decoded?.let { "file=${it.width}x${it.height} hints=${hints.size}" } ?: "builtIn"
@@ -559,8 +581,7 @@ object WallpaperGlass {
                 small to sharp
             }.onFailure { log(this, it) }.getOrNull()
             lastDecode = result?.let { "small=${it.first.width}x${it.first.height} sharp=${it.second.width}x${it.second.height}" }
-                ?: "failed (copy exists=${copy.exists()} size=${copy.length()} readable=${copy.canRead()})"
-
+                ?: "failed (copy exists=${copy?.exists()} size=${copy?.length()} readable=${copy?.canRead()})"
             mainHandler.post {
                 loading = false
                 smallBase = result?.first
@@ -794,42 +815,8 @@ object WallpaperGlass {
         dimColor: Int = 0,
         style: GlassStyle = GlassStyle.DEFAULT
     ): Paint? {
-        track(host)
-        checkWallpaper(host.context)
-        ensureDisplay(host)
-        if (!isAvailable()) return null
-
-        val screenWidth = host.resources.displayMetrics.widthPixels
-        val screenHeight = host.rootView.height.takeIf { it > 0 } ?: host.resources.displayMetrics.heightPixels
-        val radius = max(blurRadius, depthBlur)
         val useLiquid = liquid && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-        val homeLayer = homeBitmap?.takeIf { home }
-        val bitmap = homeLayer ?: when {
-            useLiquid && frostedBackdrop > 0f ->
-                frostedBitmap(maxOf(frostedBackdrop, depthBlur, liquidBlur(blurRadius)), screenWidth, screenHeight)
-
-            useLiquid -> clearBitmap(radius, screenWidth)
-            else -> frostedBitmap(max(radius, frostedBackdrop), screenWidth, screenHeight)
-        } ?: return null
-
-        host.getLocationInWindow(location)
-        if (!matrix.invert(canvasInverse)) return null
-
-        shaderSource.set(0f, 0f, bitmap.width.toFloat(), bitmap.height.toFloat())
-        if (homeLayer != null) {
-            shaderTarget.set(0f, 0f, homeWidth, homeHeight)
-        } else {
-            wallpaperBounds(bitmap.width, bitmap.height, screenWidth, screenHeight, shaderTarget)
-        }
-        canvasShaderMatrix.setRectToRect(shaderSource, shaderTarget, Matrix.ScaleToFit.FILL)
-        canvasShaderMatrix.postTranslate(-location[0].toFloat(), -location[1].toFloat())
-        val hostScale = host.cumulativeScale()
-        canvasShaderMatrix.postScale(1f / hostScale, 1f / hostScale)
-        canvasShaderMatrix.postConcat(canvasInverse)
-
-        val image = BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-            setLocalMatrix(canvasShaderMatrix)
-        }
+        val image = imageShader(host, matrix, blurRadius, useLiquid, home, frostedBackdrop) ?: return null
 
         val paint = if (useLiquid) {
             val shader = iconLiquidShader ?: RuntimeShader(GlassShader.LIQUID).also { iconLiquidShader = it }
@@ -840,8 +827,9 @@ object WallpaperGlass {
             GlassShader.applyStyle(shader, localRect.width(), localRect.height(), style)
             GlassShader.setDim(shader, backdropDim(host, dimColor))
             val edge = GlassShader.edgeWidth(localRect.width(), localRect.height(), style)
+            val maskEdge = min(edge, MASK_EDGE_MAX_DP * host.resources.displayMetrics.density)
             val mask = shapePath?.let { path -> shapeMask(path, localRect, edge) { it.drawPath(path, maskPaint) } }
-                ?: maskDrawer?.let { shapeMask(maskKey ?: it, localRect, edge, it) }
+                ?: maskDrawer?.let { shapeMask(maskKey ?: it, localRect, maskEdge, it) }
             if (mask != null) {
                 shader.setInputShader("mask", mask.shader)
                 shader.setFloatUniform("useMask", 1f)
@@ -867,6 +855,58 @@ object WallpaperGlass {
         }
         paint.alpha = (alpha.coerceIn(0f, 1f) * 255).roundToInt()
         return paint
+    }
+
+    fun viewShader(host: View, blurRadius: Float, liquid: Boolean, home: Boolean = false): Shader? {
+        viewMatrix.reset()
+        return imageShader(host, viewMatrix, blurRadius, liquid, home, 0f)
+    }
+
+    fun backdropTint(host: View, dimColor: Int): Int = backdropDim(host, dimColor)
+
+    private fun imageShader(
+        host: View,
+        matrix: Matrix,
+        blurRadius: Float,
+        useLiquid: Boolean,
+        home: Boolean,
+        frostedBackdrop: Float
+    ): BitmapShader? {
+        track(host)
+        checkWallpaper(host.context)
+        ensureDisplay(host)
+        if (!isAvailable()) return null
+
+        val screenWidth = host.resources.displayMetrics.widthPixels
+        val screenHeight = host.rootView.height.takeIf { it > 0 } ?: host.resources.displayMetrics.heightPixels
+        val radius = max(blurRadius, depthBlur)
+        val homeLayer = homeBitmap?.takeIf { home }
+        val bitmap = homeLayer ?: when {
+            useLiquid && frostedBackdrop > 0f ->
+                frostedBitmap(maxOf(frostedBackdrop, depthBlur, liquidBlur(blurRadius)), screenWidth, screenHeight)
+
+            useLiquid -> clearBitmap(radius, screenWidth)
+            else -> frostedBitmap(max(radius, frostedBackdrop), screenWidth, screenHeight)
+        } ?: return null
+
+        host.getLocationInWindow(location)
+        if (!matrix.invert(canvasInverse)) return null
+
+        shaderSource.set(0f, 0f, bitmap.width.toFloat(), bitmap.height.toFloat())
+        if (homeLayer != null) {
+            shaderTarget.set(0f, 0f, homeWidth, homeHeight)
+        } else {
+            wallpaperBounds(bitmap.width, bitmap.height, screenWidth, screenHeight, shaderTarget)
+        }
+        canvasShaderMatrix.setRectToRect(shaderSource, shaderTarget, Matrix.ScaleToFit.FILL)
+        canvasShaderMatrix.postTranslate(-location[0].toFloat(), -location[1].toFloat())
+        val hostScale = host.cumulativeScale()
+        canvasShaderMatrix.postScale(1f / hostScale, 1f / hostScale)
+        canvasShaderMatrix.postConcat(canvasInverse)
+
+        return BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+            setLocalMatrix(canvasShaderMatrix)
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)

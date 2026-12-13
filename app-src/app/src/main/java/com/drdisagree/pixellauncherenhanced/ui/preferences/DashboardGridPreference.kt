@@ -38,6 +38,7 @@ import com.drdisagree.pixellauncherenhanced.ui.fragments.HomeScreenMods
 import com.drdisagree.pixellauncherenhanced.ui.fragments.IconsMods
 import com.drdisagree.pixellauncherenhanced.ui.fragments.MiscellaneousMods
 import com.drdisagree.pixellauncherenhanced.ui.fragments.RecentsMods
+import com.drdisagree.pixellauncherenhanced.ui.fragments.YukiAddonsMods
 import com.drdisagree.pixellauncherenhanced.ui.widgets.ShapeIconView
 import com.drdisagree.pixellauncherenhanced.utils.MiscUtils.dpToPx
 import com.drdisagree.pixellauncherenhanced.utils.ScreenStyles
@@ -56,6 +57,7 @@ class DashboardGridPreference(context: Context, attrs: AttributeSet?) : Preferen
     private val icons = DashboardTile("icons", ScreenStyles.ICONS, R.string.dashboard_icons_desc, IconsMods::class.java)
     private val gestures = DashboardTile("gestures", ScreenStyles.GESTURES, R.string.dashboard_gestures_short, GesturesMods::class.java)
     private val recents = DashboardTile("recents", ScreenStyles.RECENTS, R.string.dashboard_recents_short, RecentsMods::class.java)
+    private val yukiAddons = DashboardTile("yuki_addons", ScreenStyles.YUKI_ADDONS, R.string.dashboard_yuki_addons_desc, YukiAddonsMods::class.java)
 
     private val utilities = listOf(
         DashboardTile("backup", ScreenStyles.BACKUP, R.string.fragment_backup_desc, BackupRestore::class.java),
@@ -109,6 +111,10 @@ class DashboardGridPreference(context: Context, attrs: AttributeSet?) : Preferen
         fourth.addView(compactTile(grid, gestures, short), weighted(0, ViewGroup.LayoutParams.MATCH_PARENT))
         fourth.addView(compactTile(grid, recents, short), weighted(gap, ViewGroup.LayoutParams.MATCH_PARENT))
         grid.addView(fourth)
+
+        val fifth = row(grid, gap)
+        fifth.addView(compactTile(grid, yukiAddons, short, Tone.PRIMARY), weighted(0, ViewGroup.LayoutParams.MATCH_PARENT))
+        grid.addView(fifth)
 
         grid.addView(buildUtilities(grid).apply {
             (layoutParams as LinearLayout.LayoutParams).apply {

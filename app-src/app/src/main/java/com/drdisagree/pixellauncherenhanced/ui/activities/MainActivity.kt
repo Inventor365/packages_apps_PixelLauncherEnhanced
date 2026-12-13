@@ -125,8 +125,8 @@ class MainActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceStartF
             icon = R.drawable.ic_info,
             title = getString(R.string.pixel_launcher_required_title),
             message = getString(R.string.pixel_launcher_required_desc),
-            positive = ExpressiveDialog.Action(getString(R.string.open_quick_switch)) {
-                AppUtils.openQuickSwitch(this)
+            positive = ExpressiveDialog.Action(getString(R.string.open_launcher_settings)) {
+                AppUtils.openLauncherSettings(this)
             },
             negative = ExpressiveDialog.Action(getString(R.string.continue_anyway)),
             tone = ExpressiveDialog.Tone.ERROR,

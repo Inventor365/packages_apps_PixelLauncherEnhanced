@@ -39,9 +39,10 @@ object ModLoader {
         val selectedLauncher = runCatching {
             val sp = Class.forName("android.os.SystemProperties")
             sp.getMethod("getInt", String::class.java, Int::class.javaPrimitiveType)
-                .invoke(null, "persist.sys.default_launcher", 0) as Int
-        }.getOrDefault(0)
+                .invoke(null, "persist.sys.default_launcher", 1) as Int
+        }.getOrDefault(1)
         if (selectedLauncher != 1) return
+
 
         Instrumentation::class.java
             .hookMethod("newApplication")

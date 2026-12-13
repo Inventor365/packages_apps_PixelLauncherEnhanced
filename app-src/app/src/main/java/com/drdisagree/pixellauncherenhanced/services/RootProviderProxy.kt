@@ -104,7 +104,7 @@ class RootProviderProxy : Service() {
             if (cmd.startsWith("am start ") && cmd.contains("RunningServices")) {
                 val launched = runCatching {
                     val intent = Intent().apply {
-                        component = ComponentName("com.android.settings", "com.android.settings.Settings\$DevRunningServicesActivity")
+                        component = ComponentName("com.android.settings", "com.android.settings.Settings\$RunningServicesActivity")
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
                     serviceContext.startActivity(intent)

@@ -52,12 +52,12 @@ class DashboardHeroPreference(context: Context, attrs: AttributeSet?) : Preferen
             )
         }
         root.findViewById<MaterialButton>(R.id.restart_button).apply {
-            setText(if (pixelSelected) R.string.force_close_launcher else R.string.open_quick_switch)
+            setText(if (pixelSelected) R.string.force_close_launcher else R.string.open_launcher_settings)
             setOnClickListener {
                 if (pixelSelected) {
                     context.restartLauncher()
                 } else {
-                    AppUtils.openQuickSwitch(context)
+                    AppUtils.openLauncherSettings(context)
                 }
             }
         }

@@ -36,11 +36,13 @@ class BlurPanel(private val host: View) {
     private var hiddenSince = 0L
     private var recheckPending = false
     private var fade = 1f
+    private var fadeOnRestore = true
     private var fadeAnimator: ValueAnimator? = null
 
-    fun markHidden() {
+    fun markHidden(fadeOnRestore: Boolean = true) {
         if (!hidden) hiddenSince = SystemClock.uptimeMillis()
         hidden = true
+        this.fadeOnRestore = fadeOnRestore
     }
 
     fun waitForContent() {
@@ -96,8 +98,11 @@ class BlurPanel(private val host: View) {
         tintColor: Int,
         roundBottom: Boolean = true,
         outline: GlassStyle? = null,
-        cornerRadii: FloatArray? = null
+        cornerRadii: FloatArray? = null,
+        opacity: Float = 1f,
+        material: Int = 0
     ) {
+
         if (rect.isEmpty) return
 
         val corner = min(cornerRadius, min(rect.width(), rect.height()) / 2f)
@@ -106,8 +111,8 @@ class BlurPanel(private val host: View) {
         val density = host.resources.displayMetrics.density
 
         if (blurRadius < 0.5f) {
-            drawTint(canvas, rect, tintColor, 1f)
-            GlassShader.drawOutline(canvas, rect, radii, outline, 1f, density)
+            drawTint(canvas, rect, tintColor, opacity)
+            GlassShader.drawOutline(canvas, rect, radii, outline, opacity, density)
             return
         }
 
@@ -129,11 +134,12 @@ class BlurPanel(private val host: View) {
         if (hidden) {
             hidden = false
             nudge = true
-            if (SystemClock.uptimeMillis() - hiddenSince > LONG_HIDE) fadeIn()
+            if (fadeOnRestore && SystemClock.uptimeMillis() - hiddenSince > LONG_HIDE) fadeIn()
+            fadeOnRestore = true
             refreshSoon()
         }
 
-        val visibleAlpha = alpha * fade
+        val visibleAlpha = alpha * fade * opacity
         val visibleBlurRadius = blurRadius * fade
 
         val regionAlpha = visibleAlpha * (1f - launcherBlur)
@@ -141,9 +147,13 @@ class BlurPanel(private val host: View) {
         if (visibleBlurRadius >= 0.5f && regionAlpha > 0f) {
             val blur = wallpaperBlur ?: (host.callMethodSilently("getViewRootImpl")
                 .callMethodSilently("createBackgroundBlurDrawable") as? Drawable)
-                ?.also { wallpaperBlur = it }
+                ?.also {
+                    it.callMethodSilently("setApplyRenderNodeAlpha", true)
+                    wallpaperBlur = it
+                }
 
             blur?.apply {
+                callMethodSilently("setMaterial", material)
                 blurBounds.set(
                     rect.left.roundToInt(),
                     rect.top.roundToInt(),
@@ -173,8 +183,9 @@ class BlurPanel(private val host: View) {
             }
         }
 
-        drawTint(canvas, rect, tintColor, fade)
-        GlassShader.drawOutline(canvas, rect, radii, outline, fade, density)
+        val tintOpacity = fade * opacity
+        drawTint(canvas, rect, tintColor, tintOpacity)
+        GlassShader.drawOutline(canvas, rect, radii, outline, tintOpacity, density)
     }
 
     private fun drawTint(

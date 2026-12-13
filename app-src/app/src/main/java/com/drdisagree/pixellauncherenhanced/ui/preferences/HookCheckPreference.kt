@@ -54,7 +54,7 @@ class HookCheckPreference(context: Context, attrs: AttributeSet?) : Preference(c
                 !pixelSelected -> {
                     titleView.setText(R.string.pixel_launcher_required_title)
                     summaryView.setText(R.string.pixel_launcher_not_selected_status)
-                    actionBtn.setText(R.string.open_quick_switch)
+                    actionBtn.setText(R.string.open_launcher_settings)
                 }
                 hasBootlooped -> {
                     titleView.setText(R.string.xposed_module_bootlooped_title)
@@ -70,7 +70,7 @@ class HookCheckPreference(context: Context, attrs: AttributeSet?) : Preference(c
 
             itemView.setOnClickListener {
                 if (!AppUtils.isPixelLauncherSelected) {
-                    AppUtils.openQuickSwitch(context)
+                    AppUtils.openLauncherSettings(context)
                 } else {
                     showHelp(context)
                 }
@@ -78,7 +78,7 @@ class HookCheckPreference(context: Context, attrs: AttributeSet?) : Preference(c
 
             actionBtn.setOnClickListener {
                 if (!AppUtils.isPixelLauncherSelected) {
-                    AppUtils.openQuickSwitch(context)
+                    AppUtils.openLauncherSettings(context)
                 } else if (hasBootlooped) {
                     context.restartLauncher()
                 } else {
@@ -201,8 +201,8 @@ class HookCheckPreference(context: Context, attrs: AttributeSet?) : Preference(c
                     icon = R.drawable.ic_info,
                     title = context.getString(R.string.pixel_launcher_required_title),
                     message = context.getString(R.string.pixel_launcher_required_desc),
-                    positive = ExpressiveDialog.Action(context.getString(R.string.open_quick_switch)) {
-                        AppUtils.openQuickSwitch(context)
+                    positive = ExpressiveDialog.Action(context.getString(R.string.open_launcher_settings)) {
+                        AppUtils.openLauncherSettings(context)
                     },
                     negative = ExpressiveDialog.Action(context.getString(R.string.understood)),
                     tone = ExpressiveDialog.Tone.ERROR
