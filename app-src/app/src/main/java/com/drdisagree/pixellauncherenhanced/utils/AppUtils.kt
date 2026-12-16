@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.Settings
 import com.drdisagree.pixellauncherenhanced.PLEnhanced.Companion.appContext
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.LAUNCHER3_PACKAGE
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.PIXEL_LAUNCHER_PACKAGE
 
 object AppUtils {
@@ -13,24 +14,38 @@ object AppUtils {
     private const val QUICKSWITCH_PIXEL_LAUNCHER = 1
     private const val QUICKSWITCH_ACTION = "org.lunaris.settings.action.QUICKSWITCH"
     private const val QUICKSWITCH_ACTIVITY = "com.android.settings.Settings\$QuickSwitchActivity"
-    val isPixelLauncher: Boolean
-        get() = isPixelLauncherSelected
-
-    val isLauncher3: Boolean
-        get() = false
 
     val isPixelLauncherInstalled: Boolean
         get() = isAppInstalled(PIXEL_LAUNCHER_PACKAGE)
 
-    val isPixelLauncherSelected: Boolean
-        get() = getQuickSwitchLauncherIndex() == QUICKSWITCH_PIXEL_LAUNCHER && isPixelLauncherInstalled
+    val isLauncher3Installed: Boolean
+        get() = isAppInstalled(LAUNCHER3_PACKAGE)
 
-    val isPixelLauncherHome: Boolean
-        get() = runCatching {
-            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-            val resolved = appContext.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            resolved?.activityInfo?.packageName == PIXEL_LAUNCHER_PACKAGE
-        }.getOrDefault(false)
+    /**
+     * Dynamically resolves the active QuickSwitch launcher package on Lunaris:
+     * 1 -> Pixel Launcher, 0 -> Lunaris Launcher (Launcher3), with safe fallback if only one is installed.
+     */
+    val activeLauncherPackage: String
+        get() = when {
+            getQuickSwitchLauncherIndex() == QUICKSWITCH_PIXEL_LAUNCHER && isPixelLauncherInstalled ->
+                PIXEL_LAUNCHER_PACKAGE
+            isLauncher3Installed -> LAUNCHER3_PACKAGE
+            isPixelLauncherInstalled -> PIXEL_LAUNCHER_PACKAGE
+            else -> LAUNCHER3_PACKAGE
+        }
+
+    val isPixelLauncher: Boolean
+        get() = activeLauncherPackage == PIXEL_LAUNCHER_PACKAGE
+
+    val isLauncher3: Boolean
+        get() = activeLauncherPackage == LAUNCHER3_PACKAGE
+
+    val orderedLauncherPackages: List<String>
+        get() = if (isPixelLauncher) {
+            listOf(PIXEL_LAUNCHER_PACKAGE, LAUNCHER3_PACKAGE)
+        } else {
+            listOf(LAUNCHER3_PACKAGE, PIXEL_LAUNCHER_PACKAGE)
+        }
 
     fun getQuickSwitchLauncherIndex(): Int {
         return runCatching {

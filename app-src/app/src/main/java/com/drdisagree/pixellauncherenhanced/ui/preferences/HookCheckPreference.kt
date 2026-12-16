@@ -45,41 +45,24 @@ class HookCheckPreference(context: Context, attrs: AttributeSet?) : Preference(c
 
     private fun updateUI() {
         holderRef?.get()?.itemView?.let { itemView ->
-            val pixelSelected = AppUtils.isPixelLauncherSelected
-            val titleView = itemView.findViewById<TextView>(R.id.title)
-            val summaryView = itemView.findViewById<TextView>(R.id.summary)
-            val actionBtn = itemView.findViewById<MaterialButton>(R.id.btn_more)
-
-            when {
-                !pixelSelected -> {
-                    titleView.setText(R.string.pixel_launcher_required_title)
-                    summaryView.setText(R.string.pixel_launcher_not_selected_status)
-                    actionBtn.setText(R.string.open_quick_switch)
-                }
-                hasBootlooped -> {
-                    titleView.setText(R.string.xposed_module_bootlooped_title)
-                    summaryView.setText(R.string.xposed_module_bootlooped_desc)
-                    actionBtn.setText(R.string.force_close_launcher)
-                }
-                else -> {
-                    titleView.setText(R.string.xposed_module_disabled_title)
-                    summaryView.setText(R.string.xposed_module_disabled_desc)
-                    actionBtn.setText(R.string.more)
-                }
+            if (hasBootlooped) {
+                itemView.findViewById<TextView>(R.id.title)
+                    .setText(R.string.xposed_module_bootlooped_title)
+                itemView.findViewById<TextView>(R.id.summary)
+                    .setText(R.string.xposed_module_bootlooped_desc)
+            } else {
+                itemView.findViewById<TextView>(R.id.title)
+                    .setText(R.string.xposed_module_disabled_title)
+                itemView.findViewById<TextView>(R.id.summary)
+                    .setText(R.string.xposed_module_disabled_desc)
             }
 
             itemView.setOnClickListener {
-                if (!AppUtils.isPixelLauncherSelected) {
-                    AppUtils.openQuickSwitch(context)
-                } else {
-                    showHelp(context)
-                }
+                showHelp(context)
             }
 
-            actionBtn.setOnClickListener {
-                if (!AppUtils.isPixelLauncherSelected) {
-                    AppUtils.openQuickSwitch(context)
-                } else if (hasBootlooped) {
+            itemView.findViewById<MaterialButton>(R.id.btn_more).setOnClickListener {
+                if (hasBootlooped) {
                     context.restartLauncher()
                 } else {
                     showHelp(context)
@@ -92,16 +75,6 @@ class HookCheckPreference(context: Context, attrs: AttributeSet?) : Preference(c
     fun initializeHookCheck() {
         handler.removeCallbacks(hookCheckSender)
         delayedHandler.removeCallbacks(delayedHookCheck)
-
-        if (!AppUtils.isPixelLauncherSelected) {
-            isHookSuccessful = false
-            isHooked = false
-            hasBootlooped = false
-            RPrefs.putBoolean(XPOSED_HOOK_CHECK, false)
-            notifyChanged()
-            return
-        }
-
         delayedHandler.postDelayed(delayedHookCheck, 1000)
 
         if (!receiverRegistered) {
@@ -126,15 +99,9 @@ class HookCheckPreference(context: Context, attrs: AttributeSet?) : Preference(c
 
     private val delayedHookCheck: Runnable = Runnable {
         if (!isHooked) {
-            hasBootlooped = false
-            for (packageName in hookPackages) {
-                val strikeKey = "$PACKAGE_STRIKE_KEY_KEY$packageName"
-
-                if (RPrefs.getInt(strikeKey, 0) >= 3) {
-                    hasBootlooped = true
-                    break
-                }
-            }
+            val activePkg = AppUtils.activeLauncherPackage
+            val strikeKey = "$PACKAGE_STRIKE_KEY_KEY$activePkg"
+            hasBootlooped = RPrefs.getInt(strikeKey, 0) >= 3
 
             RPrefs.putBoolean(XPOSED_HOOK_CHECK, false)
 
@@ -144,7 +111,7 @@ class HookCheckPreference(context: Context, attrs: AttributeSet?) : Preference(c
 
     private val hookCheckSender: Runnable = object : Runnable {
         override fun run() {
-            if (!isHookSuccessful && AppUtils.isPixelLauncherSelected) {
+            if (!isHookSuccessful) {
                 try {
                     context.sendBroadcast(Intent().setAction(ACTION_HOOK_CHECK_REQUEST))
                 } catch (_: Exception) {
@@ -195,21 +162,6 @@ class HookCheckPreference(context: Context, attrs: AttributeSet?) : Preference(c
             get() = hasBootlooped
 
         fun showHelp(context: Context) {
-            if (!AppUtils.isPixelLauncherSelected) {
-                ExpressiveDialog.show(
-                    context = context,
-                    icon = R.drawable.ic_info,
-                    title = context.getString(R.string.pixel_launcher_required_title),
-                    message = context.getString(R.string.pixel_launcher_required_desc),
-                    positive = ExpressiveDialog.Action(context.getString(R.string.open_quick_switch)) {
-                        AppUtils.openQuickSwitch(context)
-                    },
-                    negative = ExpressiveDialog.Action(context.getString(R.string.understood)),
-                    tone = ExpressiveDialog.Tone.ERROR
-                )
-                return
-            }
-
             ExpressiveDialog.show(
                 context = context,
                 icon = if (hasBootlooped) R.drawable.ic_error else R.drawable.ic_info,
@@ -225,6 +177,7 @@ class HookCheckPreference(context: Context, attrs: AttributeSet?) : Preference(c
                 negative = ExpressiveDialog.Action(context.getString(R.string.understood)),
                 tone = if (hasBootlooped) ExpressiveDialog.Tone.ERROR else ExpressiveDialog.Tone.PRIMARY
             )
+
         }
     }
 }

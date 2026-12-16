@@ -25,3 +25,4 @@ class SplashActivity : AppCompatActivity() {
         finish()
     }
 }
+

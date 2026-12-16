@@ -9,7 +9,7 @@ import com.drdisagree.pixellauncherenhanced.ui.base.ControlledPreferenceFragment
 import com.drdisagree.pixellauncherenhanced.ui.preferences.DashboardHeroPreference
 import com.drdisagree.pixellauncherenhanced.ui.preferences.HookCheckPreference
 import com.drdisagree.pixellauncherenhanced.ui.preferences.UpdateBannerPreference
-import com.drdisagree.pixellauncherenhanced.utils.AppUtils
+
 class HomePage : ControlledPreferenceFragmentCompat() {
 
     private var hookCheckPreference: HookCheckPreference? = null
@@ -36,11 +36,7 @@ class HomePage : ControlledPreferenceFragmentCompat() {
             hookCheckPreference = this
 
             setOnPreferenceClickListener {
-                if (!AppUtils.isPixelLauncherSelected) {
-                    AppUtils.openQuickSwitch(requireContext())
-                } else {
-                    HookCheckPreference.showHelp(requireContext())
-                }
+                HookCheckPreference.showHelp(requireContext())
                 true
             }
 
@@ -61,6 +57,7 @@ class HomePage : ControlledPreferenceFragmentCompat() {
         findPreference<DashboardHeroPreference>(DASHBOARD_HERO)?.refresh()
         findPreference<UpdateBannerPreference>(UPDATE_BANNER)?.isVisible = false
     }
+
 
     override fun onResume() {
         super.onResume()

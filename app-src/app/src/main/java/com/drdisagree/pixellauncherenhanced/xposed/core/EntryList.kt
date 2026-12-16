@@ -4,7 +4,9 @@ import com.drdisagree.pixellauncherenhanced.data.common.Constants.LAUNCHER3_PACK
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.PIXEL_LAUNCHER_PACKAGE
 import com.drdisagree.pixellauncherenhanced.xposed.mods.AppDrawerMode
 import com.drdisagree.pixellauncherenhanced.xposed.mods.AppDrawerTabs
+import com.drdisagree.pixellauncherenhanced.xposed.mods.AppLaunchBlur
 import com.drdisagree.pixellauncherenhanced.xposed.mods.DrawerFolders
+import com.drdisagree.pixellauncherenhanced.xposed.mods.SmartDrawer
 import com.drdisagree.pixellauncherenhanced.xposed.mods.AppSearchAlias
 import com.drdisagree.pixellauncherenhanced.xposed.mods.DisableDock
 import com.drdisagree.pixellauncherenhanced.xposed.mods.EndlessPages
@@ -25,6 +27,7 @@ import com.drdisagree.pixellauncherenhanced.xposed.mods.DrawerHandle
 import com.drdisagree.pixellauncherenhanced.xposed.mods.DrawerScrollbar
 import com.drdisagree.pixellauncherenhanced.xposed.mods.DrawerSearchbar
 import com.drdisagree.pixellauncherenhanced.xposed.mods.FreeformMod
+import com.drdisagree.pixellauncherenhanced.xposed.mods.FolderResize
 import com.drdisagree.pixellauncherenhanced.xposed.mods.GestureMod
 import com.drdisagree.pixellauncherenhanced.xposed.mods.GridOptions
 import com.drdisagree.pixellauncherenhanced.xposed.mods.HideApps
@@ -41,12 +44,14 @@ import com.drdisagree.pixellauncherenhanced.xposed.mods.NotificationDots
 import com.drdisagree.pixellauncherenhanced.xposed.mods.OpacityModifier
 import com.drdisagree.pixellauncherenhanced.xposed.mods.PageTransitions
 import com.drdisagree.pixellauncherenhanced.xposed.mods.QuickLaunch
+import com.drdisagree.pixellauncherenhanced.xposed.mods.SearchPillAboveDock
 import com.drdisagree.pixellauncherenhanced.xposed.mods.ShortcutBadge
 import com.drdisagree.pixellauncherenhanced.xposed.mods.SmartSpace
 import com.drdisagree.pixellauncherenhanced.xposed.mods.TaskbarHandle
 import com.drdisagree.pixellauncherenhanced.xposed.mods.ThemedIcons
 import com.drdisagree.pixellauncherenhanced.xposed.mods.ThemedIconsColor
 import com.drdisagree.pixellauncherenhanced.xposed.mods.TopShadow
+import com.drdisagree.pixellauncherenhanced.xposed.mods.UnlockHomeAnimation
 import com.drdisagree.pixellauncherenhanced.xposed.mods.WallpaperZoom
 import com.drdisagree.pixellauncherenhanced.xposed.mods.BroadcastHook
 
@@ -63,7 +68,9 @@ object EntryList {
         OpacityModifier::class.java,
         BlurPanels::class.java,
         GestureMod::class.java,
+        FolderResize::class.java,
         HotseatMod::class.java,
+        SearchPillAboveDock::class.java,
         FreeformMod::class.java,
         IconTextSize::class.java,
         SmartSpace::class.java,
@@ -88,6 +95,8 @@ object EntryList {
         ShortcutBadge::class.java,
         NotificationDots::class.java,
         WallpaperZoom::class.java,
+        AppLaunchBlur::class.java,
+        UnlockHomeAnimation::class.java,
         QuickLaunch::class.java,
         TaskbarHandle::class.java,
         DarkStatusbar::class.java,
@@ -97,6 +106,7 @@ object EntryList {
         AppDrawerMode::class.java,
         AppDrawerTabs::class.java,
         DrawerFolders::class.java,
+        SmartDrawer::class.java,
         DisableDock::class.java,
         IconPacks::class.java,
         IconShapes::class.java,
@@ -105,8 +115,11 @@ object EntryList {
     fun getEntries(packageName: String): ArrayList<Class<out ModPack>> {
         val modPacks = ArrayList<Class<out ModPack>>()
 
-        if (packageName == PIXEL_LAUNCHER_PACKAGE) {
-            modPacks.addAll(launcherModPacks)
+        when (packageName) {
+            PIXEL_LAUNCHER_PACKAGE,
+            LAUNCHER3_PACKAGE -> {
+                modPacks.addAll(launcherModPacks)
+            }
         }
 
         return modPacks

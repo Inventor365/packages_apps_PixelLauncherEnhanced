@@ -41,5 +41,6 @@ class PLEnhanced : Application() {
         RemotePrefsSync.startNotifying(this)
         DynamicColors.applyToActivitiesIfAvailable(this)
         UpdateManager.cleanup(this)
+
     }
 }

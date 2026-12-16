@@ -178,9 +178,10 @@ class DebugReportPage : Fragment() {
 
     private fun launcherApkSizeMb(): Int {
         val packageManager = requireContext().packageManager
-        val info = listOf(PIXEL_LAUNCHER_PACKAGE, LAUNCHER3_PACKAGE).firstNotNullOfOrNull { packageName ->
+        val info = com.drdisagree.pixellauncherenhanced.utils.AppUtils.orderedLauncherPackages.firstNotNullOfOrNull { packageName ->
             runCatching { packageManager.getApplicationInfo(packageName, 0) }.getOrNull()
         } ?: return 0
+
         val bytes = (listOf(info.sourceDir) + info.splitSourceDirs.orEmpty()).sumOf { File(it).length() }
         return (bytes / (1024 * 1024)).toInt()
     }

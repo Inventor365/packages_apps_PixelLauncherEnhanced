@@ -34,32 +34,21 @@ class DashboardHeroPreference(context: Context, attrs: AttributeSet?) : Preferen
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
         val root = holder.itemView
-        val pixelSelected = AppUtils.isPixelLauncherSelected
-        val active = pixelSelected && RPrefs.getBoolean(XPOSED_HOOK_CHECK, false)
+        val active = RPrefs.getBoolean(XPOSED_HOOK_CHECK, false)
 
         bindStatus(root, active)
-        bindLauncher(root, pixelSelected)
+        bindLauncher(root)
         bindSurface(root, active)
 
         root.findViewById<TextView>(R.id.status_detail).apply {
             visibility = if (active) View.GONE else View.VISIBLE
             setText(
-                when {
-                    !pixelSelected -> R.string.pixel_launcher_not_selected_status
-                    HookCheckPreference.bootlooped -> R.string.xposed_module_bootlooped_desc
-                    else -> R.string.xposed_module_disabled_desc
-                }
+                if (HookCheckPreference.bootlooped) R.string.xposed_module_bootlooped_desc
+                else R.string.xposed_module_disabled_desc
             )
         }
-        root.findViewById<MaterialButton>(R.id.restart_button).apply {
-            setText(if (pixelSelected) R.string.force_close_launcher else R.string.open_quick_switch)
-            setOnClickListener {
-                if (pixelSelected) {
-                    context.restartLauncher()
-                } else {
-                    AppUtils.openQuickSwitch(context)
-                }
-            }
+        root.findViewById<MaterialButton>(R.id.restart_button).setOnClickListener {
+            context.restartLauncher()
         }
         root.findViewById<ImageButton>(R.id.status_info).apply {
             visibility = if (active) View.GONE else View.VISIBLE
@@ -130,11 +119,12 @@ class DashboardHeroPreference(context: Context, attrs: AttributeSet?) : Preferen
         }
     }
 
-    private fun bindLauncher(root: View, pixelSelected: Boolean) {
+    private fun bindLauncher(root: View) {
         val packageManager = context.packageManager
-        val targetPkg = if (pixelSelected) PIXEL_LAUNCHER_PACKAGE else LAUNCHER3_PACKAGE
-        val info = runCatching { packageManager.getPackageInfo(targetPkg, 0) }.getOrNull()
-            ?: runCatching { packageManager.getPackageInfo(PIXEL_LAUNCHER_PACKAGE, 0) }.getOrNull()
+        val info = AppUtils.orderedLauncherPackages.firstNotNullOfOrNull { packageName ->
+            runCatching { packageManager.getPackageInfo(packageName, 0) }.getOrNull()
+        }
+
 
         root.findViewById<TextView>(R.id.launcher_name).text = info?.applicationInfo
             ?.loadLabel(packageManager)

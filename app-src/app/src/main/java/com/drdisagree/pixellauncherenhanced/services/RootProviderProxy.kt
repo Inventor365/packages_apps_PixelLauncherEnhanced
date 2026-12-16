@@ -37,10 +37,8 @@ class RootProviderProxy : Service() {
         override fun runCommand(command: String): Array<out String?> {
             ensureSecurity(Binder.getCallingUid())
 
-            // Handle privileged ROM actions directly without requiring root/su.
             handlePrivilegedCommand(command)?.let { return it }
 
-            // Fall back to root shell only if device is rooted.
             if (!rootGranted) rootGranted = RootShell.isRootShell()
             if (!rootGranted) {
                 return arrayOfNulls(0)
@@ -104,7 +102,10 @@ class RootProviderProxy : Service() {
             if (cmd.startsWith("am start ") && cmd.contains("RunningServices")) {
                 val launched = runCatching {
                     val intent = Intent().apply {
-                        component = ComponentName("com.android.settings", "com.android.settings.Settings\$DevRunningServicesActivity")
+                        component = ComponentName(
+                            "com.android.settings",
+                            "com.android.settings.Settings\$DevRunningServicesActivity"
+                        )
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
                     serviceContext.startActivity(intent)
@@ -178,6 +179,7 @@ class RootProviderProxy : Service() {
             throw RemoteException("Caller uid $uid is not allowed to use privileged proxy")
         }
     }
+
 
     companion object {
         var TAG: String = "[PLEnhanced] ${RootProviderProxy::class.java.simpleName}: "

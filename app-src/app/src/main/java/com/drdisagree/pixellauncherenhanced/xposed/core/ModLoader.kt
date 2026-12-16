@@ -36,12 +36,19 @@ object ModLoader {
         val processName = ModuleRuntime.processName
         ModuleRuntime.setPackage(LoadedPackage(packageName, classLoader, processName))
         if (ModuleRuntime.isChildProcess || EntryList.getEntries(packageName).isEmpty()) return
+
         val selectedLauncher = runCatching {
             val sp = Class.forName("android.os.SystemProperties")
             sp.getMethod("getInt", String::class.java, Int::class.javaPrimitiveType)
                 .invoke(null, "persist.sys.default_launcher", 0) as Int
         }.getOrDefault(0)
-        if (selectedLauncher != 1) return
+        val expectedPackage = if (selectedLauncher == 1) {
+            com.drdisagree.pixellauncherenhanced.data.common.Constants.PIXEL_LAUNCHER_PACKAGE
+        } else {
+            com.drdisagree.pixellauncherenhanced.data.common.Constants.LAUNCHER3_PACKAGE
+        }
+        if (packageName != expectedPackage) return
+
 
         Instrumentation::class.java
             .hookMethod("newApplication")

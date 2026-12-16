@@ -23,7 +23,6 @@ import com.drdisagree.pixellauncherenhanced.ui.base.BaseActivity
 import com.drdisagree.pixellauncherenhanced.ui.fragments.AppIconEditor
 import com.drdisagree.pixellauncherenhanced.ui.fragments.HomePage
 import com.drdisagree.pixellauncherenhanced.ui.fragments.Updates
-import com.drdisagree.pixellauncherenhanced.utils.AppUtils
 import com.drdisagree.pixellauncherenhanced.utils.ExpressiveDialog
 import com.drdisagree.pixellauncherenhanced.utils.UpdateManager
 import com.google.android.material.color.MaterialColors
@@ -31,6 +30,7 @@ import com.google.android.material.transition.MaterialContainerTransform
 import com.google.android.material.transition.MaterialElevationScale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
 class MainActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
     lateinit var binding: ActivityMainBinding
@@ -54,10 +54,8 @@ class MainActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceStartF
             openUpdatesFromIntent(intent)
         }
 
-        if (!AppUtils.isPixelLauncherSelected) {
-            showSwitchToPixelLauncherDialog()
-        }
     }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         openUpdatesFromIntent(intent)
@@ -119,20 +117,7 @@ class MainActivity : BaseActivity(), PreferenceFragmentCompat.OnPreferenceStartF
         )
     }
 
-    private fun showSwitchToPixelLauncherDialog() {
-        ExpressiveDialog.show(
-            context = this,
-            icon = R.drawable.ic_info,
-            title = getString(R.string.pixel_launcher_required_title),
-            message = getString(R.string.pixel_launcher_required_desc),
-            positive = ExpressiveDialog.Action(getString(R.string.open_quick_switch)) {
-                AppUtils.openQuickSwitch(this)
-            },
-            negative = ExpressiveDialog.Action(getString(R.string.continue_anyway)),
-            tone = ExpressiveDialog.Tone.ERROR,
-            cancelable = true
-        )
-    }
+
 
     private val sharedElementBinder = object : FragmentManager.FragmentLifecycleCallbacks() {
         override fun onFragmentViewCreated(fm: FragmentManager, f: Fragment, v: View, savedInstanceState: Bundle?) {

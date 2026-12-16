@@ -1,6 +1,6 @@
 # Pixel Launcher Enhanced (ROM Integration)
 
-ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (v2.1.4)** for Lunaris AOSP (`16.2` / `bp4a`), designed specifically for Pixel Launcher (`com.google.android.apps.nexuslauncher`) alongside Quick Switch.
+ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.18-beta-yuki`, built from upstream `129a806`)** for Lunaris AOSP (`16.2`), supporting **both Pixel Launcher (`com.google.android.apps.nexuslauncher`) and Lunaris Launcher (`com.android.launcher3`)** seamlessly across Quick Switch.
 
 ---
 
@@ -10,7 +10,8 @@ All core features, mod packs, UI/UX, glass shaders, icon/shape editors, previews
 
 - **Original Author:** [Mahmud0808 (DrDisagree)](https://github.com/Mahmud0808)
 - **Original Repository:** [https://github.com/Mahmud0808/PixelLauncherEnhanced](https://github.com/Mahmud0808/PixelLauncherEnhanced)
-- **Upstream Base Version:** [v2.1.4](https://github.com/Mahmud0808/PixelLauncherEnhanced/releases/tag/v2.1.4)
+- **Upstream Commit:** [`129a806`](https://github.com/Mahmud0808/PixelLauncherEnhanced/commit/129a806) (116 commits ahead of `v2.1.4`, including full Launcher3 support, resizable workspace folders, Compose menu glass, reworked Smart Drawer, Battery Saver solid backgrounds, and staggered unlock animations)
+- **Beta Compilation & Lunaris Dual-Launcher Integration:** **Made with love by @Yuki**
 - **Original Community & Support:** [Telegram (@DrDsProjects)](https://t.me/DrDsProjects) · [Crowdin Translators](https://crowdin.com/project/pixellauncher-enhanced)
 
 Additional ROM ecosystem credits:

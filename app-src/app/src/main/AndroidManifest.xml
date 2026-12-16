@@ -20,6 +20,7 @@
     <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
 
     <application
+
         android:enableOnBackInvokedCallback="true"
         android:name=".PLEnhanced"
         android:description="@string/app_motto"

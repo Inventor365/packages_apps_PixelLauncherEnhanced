@@ -9,7 +9,11 @@ import androidx.preference.PreferenceGroup
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.APP_DRAWER_ICON_LABELS
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.APP_DRAWER_LONG_LABELS
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.APP_DRAWER_THEMED_ICONS
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.APP_POPUP_BACKGROUND
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.APP_POPUP_BLUR_RADIUS
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.APP_POPUP_BLUR_TINT
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.DOCK_SEARCH_BAR_ABOVE
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.DOCK_SEARCH_PILL_ABOVE
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.FORCE_THEMED_ICONS
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.HOME_THEMED_ICONS
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.FOLDER_COVER
@@ -32,6 +36,9 @@ import com.drdisagree.pixellauncherenhanced.data.common.Constants.DRAWER_TABS_AT
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.DRAWER_TABS_ENABLED
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.LAUNCHER_DARK_PAGE_INDICATOR
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.LAUNCHER_HIDE_PAGE_INDICATOR
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.OPTIONS_POPUP_BACKGROUND
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.OPTIONS_POPUP_BLUR_RADIUS
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.OPTIONS_POPUP_BLUR_TINT
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.FIXED_RECENTS_BUTTONS_WIDTH
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.FOLDER_BACKGROUND
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.GLASS_PERFORMANCE_MODE
@@ -43,6 +50,7 @@ import com.drdisagree.pixellauncherenhanced.data.common.Constants.FREEFORM_GESTU
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.FREEFORM_GESTURE_PROGRESS
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.FREEFORM_MODE
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.HIDE_APPS_FROM_APP_DRAWER
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.FIXED_GESTURE_PILL
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.HIDE_GESTURE_PILL
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.ICON_BACKGROUND
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.ICON_BACKGROUND_BLUR
@@ -63,6 +71,8 @@ import com.drdisagree.pixellauncherenhanced.data.common.Constants.RECENTS_MEMINF
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.RECENTS_MEMINFO_CHIP
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.RECENTS_MEMINFO_ZRAM
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.SEARCH_HIDDEN_APPS
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.DRAWER_FOLDERS_ENABLED
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.SMART_DRAWER_ENABLED
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.THEMED_ICON_CUSTOM_BG_COLOR_DARK
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.THEMED_ICON_CUSTOM_BG_COLOR_LIGHT
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.THEMED_ICON_CUSTOM_COLOR
@@ -73,9 +83,15 @@ import com.drdisagree.pixellauncherenhanced.data.common.Constants.WIDGET_BACKGRO
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.SEARCH_BAR_BACKGROUND
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.SEARCH_BAR_BLUR_RADIUS
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.SEARCH_BAR_BLUR_TINT
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.SEARCH_PILL_BACKGROUND
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.SEARCH_PILL_BLUR_RADIUS
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.SEARCH_PILL_BLUR_TINT
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.WIDGET_BLUR_TINT
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.WIDGET_CLEAR_BACKGROUND
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.XPOSED_HOOK_CHECK
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.UNLOCK_HOME_ANIMATION
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.UNLOCK_HOME_ANIMATION_INTENSITY
+import com.drdisagree.pixellauncherenhanced.data.common.Constants.UNLOCK_HOME_ANIMATION_SPEED
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.GLASS_EDITOR_ADVANCED
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.GLASS_EDITOR_LINK
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.SMARTSPACE_BACKGROUND
@@ -118,8 +134,11 @@ object PrefsHelper {
                 true to WIDGET_BACKGROUND,
                 !getBoolean(DISABLE_DOCK) to DOCK_BACKGROUND,
                 true to SEARCH_BAR_BACKGROUND,
+                searchPillShown() to SEARCH_PILL_BACKGROUND,
                 true to DRAWER_SEARCH_BACKGROUND,
-                (isPixelLauncher && !getBoolean(HIDE_AT_A_GLANCE)) to SMARTSPACE_BACKGROUND
+                (isPixelLauncher && !getBoolean(HIDE_AT_A_GLANCE)) to SMARTSPACE_BACKGROUND,
+                true to APP_POPUP_BACKGROUND,
+                true to OPTIONS_POPUP_BACKGROUND
             ).any { (shown, pref) -> shown && PanelBackground.supported(getString(pref)) != PanelBackground.OFF }
 
             FOLDER_BACKGROUND_OPACITY,
@@ -164,7 +183,27 @@ object PrefsHelper {
 
             DOCK_SEARCH_BAR_ABOVE -> !getBoolean(DESKTOP_SEARCH_BAR) && !getBoolean(DISABLE_DOCK)
 
+            DOCK_SEARCH_PILL_ABOVE -> !getBoolean(DISABLE_DOCK) && getBoolean(DESKTOP_SEARCH_BAR)
+
+            SEARCH_PILL_BACKGROUND -> searchPillShown()
+
+            SEARCH_PILL_BLUR_RADIUS,
+            SEARCH_PILL_BLUR_TINT -> searchPillShown() &&
+                    PanelBackground.supported(getString(SEARCH_PILL_BACKGROUND)) != PanelBackground.OFF
+
             SMARTSPACE_BACKGROUND -> isPixelLauncher && !getBoolean(HIDE_AT_A_GLANCE)
+
+            APP_POPUP_BACKGROUND,
+            OPTIONS_POPUP_BACKGROUND -> true
+
+            APP_POPUP_BLUR_RADIUS,
+            APP_POPUP_BLUR_TINT -> PanelBackground.supported(getString(APP_POPUP_BACKGROUND)) != PanelBackground.OFF
+
+            OPTIONS_POPUP_BLUR_RADIUS,
+            OPTIONS_POPUP_BLUR_TINT -> PanelBackground.supported(getString(OPTIONS_POPUP_BACKGROUND)) != PanelBackground.OFF
+
+            UNLOCK_HOME_ANIMATION_SPEED,
+            UNLOCK_HOME_ANIMATION_INTENSITY -> getBoolean(UNLOCK_HOME_ANIMATION)
 
             SEARCH_BAR_BACKGROUND -> !getBoolean(DESKTOP_SEARCH_BAR) &&
                     !getBoolean(DISABLE_DOCK)
@@ -182,6 +221,8 @@ object PrefsHelper {
             FREEFORM_MODE -> getBoolean(FREEFORM_GESTURE)
 
             HIDE_NAVIGATION_SPACE -> getBoolean(HIDE_GESTURE_PILL)
+
+            FIXED_GESTURE_PILL -> !getBoolean(HIDE_GESTURE_PILL)
 
             HIDE_DRAWER_HANDLE -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
 
@@ -212,6 +253,9 @@ object PrefsHelper {
             else -> true
         }
     }
+
+    private fun searchPillShown(): Boolean =
+        !getBoolean(DISABLE_DOCK) && getBoolean(DESKTOP_SEARCH_BAR) && getBoolean(DOCK_SEARCH_PILL_ABOVE)
 
     fun selectedGlassTarget(): GlassTarget = GlassTarget.forId(getString(GLASS_EDITOR_TARGET)) ?: GlassTarget.ICONS
 
@@ -250,6 +294,10 @@ object PrefsHelper {
 
     fun isEnabled(key: String): Boolean {
         return when (key) {
+            DRAWER_FOLDERS_ENABLED -> !getBoolean(SMART_DRAWER_ENABLED)
+
+            SMART_DRAWER_ENABLED -> !getBoolean(DRAWER_FOLDERS_ENABLED)
+
             else -> true
         }
     }

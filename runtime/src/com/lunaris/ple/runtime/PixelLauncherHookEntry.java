@@ -15,8 +15,9 @@ import io.github.libxposed.api.XposedModule;
 import io.github.libxposed.api.XposedModuleInterface;
 
 /**
- * Loaded dynamically from {@code /system_ext/framework/ple-hook-runtime.jar} strictly inside
- * Pixel Launcher's main process when Pixel Launcher is the active QuickSwitch launcher.
+ * Loaded dynamically from {@code /system_ext/framework/ple-hook-runtime.jar} inside the active
+ * QuickSwitch launcher's main process ({@code com.google.android.apps.nexuslauncher} or
+ * {@code com.android.launcher3}).
  */
 public final class PixelLauncherHookEntry {
     private static final String TAG = "PLEHookRuntime";

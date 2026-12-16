@@ -86,8 +86,16 @@ class About : Fragment() {
         binding.btnSupport.setOnClickListener { openUrl("https://t.me/DrDsProjectsChat") }
         binding.btnGithub.setOnClickListener { openUrl("https://github.com/Mahmud0808/PixelLauncherEnhanced") }
         binding.developer.setOnClickListener { openUrl("https://github.com/Mahmud0808") }
+        binding.yukiCredits.setOnClickListener { openUrl("https://github.com/Inventor365") }
+        binding.yukiEmblem.apply {
+            val onSec = MaterialColors.getColor(this, MaterialR.attr.colorOnSecondary)
+            setShapes(MaterialShapes.COOKIE_9, MaterialShapes.SOFT_BOOM)
+            setColors(MaterialColors.getColor(this, MaterialR.attr.colorSecondary), onSec)
+            setIcon(AppCompatResources.getDrawable(requireContext(), R.drawable.ic_yuki_sparkle), onSec)
+        }
         binding.buymeacoffee.setOnClickListener { openUrl("https://buymeacoffee.com/drdisagree") }
         binding.updatesCard.setOnClickListener { (activity as? MainActivity)?.openScreen(Updates::class.java) }
+
         binding.updatesEmblem.apply {
             val content = MaterialColors.getColor(this, MaterialR.attr.colorOnPrimaryContainer)
             setShapes(MaterialShapes.COOKIE_12, MaterialShapes.SUNNY)

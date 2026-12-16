@@ -78,6 +78,7 @@ class ModulePrefsProvider : ContentProvider() {
             }.getOrNull() ?: throw FileNotFoundException("System wallpaper unavailable")
         }
         if (segments.size != 2 || segments[0] != PrefsBridge.CUSTOM_ICON_PATH) throw FileNotFoundException(uri.toString())
+
         val key = segments[1]
         if (!CustomIconStore.isValidKey(key)) throw FileNotFoundException(uri.toString())
         val file = CustomIconStore.file(context, key)

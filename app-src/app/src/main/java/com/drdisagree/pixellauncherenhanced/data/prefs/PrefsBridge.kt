@@ -29,6 +29,7 @@ object PrefsBridge {
 
     val wallpaperUri: Uri = uri.buildUpon().appendPath(WALLPAPER_PATH).build()
 
+
     fun encode(values: Map<String, Any?>, removed: Collection<String>): Bundle {
         val bundle = Bundle()
         bundle.putBundle(KEY_VALUES, Bundle().apply {
