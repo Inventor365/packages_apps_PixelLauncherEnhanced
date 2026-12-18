@@ -26,12 +26,16 @@ object AppUtils {
      * 1 -> Pixel Launcher, 0 -> Lunaris Launcher (Launcher3), with safe fallback if only one is installed.
      */
     val activeLauncherPackage: String
-        get() = when {
-            getQuickSwitchLauncherIndex() == QUICKSWITCH_PIXEL_LAUNCHER && isPixelLauncherInstalled ->
-                PIXEL_LAUNCHER_PACKAGE
-            isLauncher3Installed -> LAUNCHER3_PACKAGE
-            isPixelLauncherInstalled -> PIXEL_LAUNCHER_PACKAGE
-            else -> LAUNCHER3_PACKAGE
+        get() {
+            val selected = getQuickSwitchLauncherIndex()
+            return when {
+                selected == QUICKSWITCH_PIXEL_LAUNCHER && isPixelLauncherInstalled ->
+                    PIXEL_LAUNCHER_PACKAGE
+                selected == 0 && isLauncher3Installed -> LAUNCHER3_PACKAGE
+                isLauncher3Installed -> LAUNCHER3_PACKAGE
+                isPixelLauncherInstalled -> PIXEL_LAUNCHER_PACKAGE
+                else -> LAUNCHER3_PACKAGE
+            }
         }
 
     val isPixelLauncher: Boolean
@@ -51,9 +55,10 @@ object AppUtils {
         return runCatching {
             val spClass = Class.forName("android.os.SystemProperties")
             val getInt = spClass.getMethod("getInt", String::class.java, Int::class.javaPrimitiveType)
-            getInt.invoke(null, QUICKSWITCH_PROP, 0) as Int
-        }.getOrDefault(0)
+            getInt.invoke(null, QUICKSWITCH_PROP, -1) as Int
+        }.getOrDefault(-1)
     }
+
 
     fun openQuickSwitch(context: Context) {
         val actionIntent = Intent(QUICKSWITCH_ACTION).apply {

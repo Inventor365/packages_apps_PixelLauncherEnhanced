@@ -40,14 +40,11 @@ object ModLoader {
         val selectedLauncher = runCatching {
             val sp = Class.forName("android.os.SystemProperties")
             sp.getMethod("getInt", String::class.java, Int::class.javaPrimitiveType)
-                .invoke(null, "persist.sys.default_launcher", 0) as Int
-        }.getOrDefault(0)
-        val expectedPackage = if (selectedLauncher == 1) {
-            com.drdisagree.pixellauncherenhanced.data.common.Constants.PIXEL_LAUNCHER_PACKAGE
-        } else {
-            com.drdisagree.pixellauncherenhanced.data.common.Constants.LAUNCHER3_PACKAGE
-        }
-        if (packageName != expectedPackage) return
+                .invoke(null, "persist.sys.default_launcher", -1) as Int
+        }.getOrDefault(-1)
+        if (selectedLauncher == 1 && packageName != com.drdisagree.pixellauncherenhanced.data.common.Constants.PIXEL_LAUNCHER_PACKAGE) return
+        if (selectedLauncher == 0 && packageName != com.drdisagree.pixellauncherenhanced.data.common.Constants.LAUNCHER3_PACKAGE) return
+
 
 
         Instrumentation::class.java

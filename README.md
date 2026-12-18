@@ -1,6 +1,6 @@
 # Pixel Launcher Enhanced (ROM Integration)
 
-ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.18-beta-yuki`, built from upstream `129a806`)** for Lunaris AOSP (`16.2`), supporting **both Pixel Launcher (`com.google.android.apps.nexuslauncher`) and Lunaris Launcher (`com.android.launcher3`)** seamlessly across Quick Switch.
+ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.18-beta-yuki`, built from upstream `aaff0bb`)** for Project PenguinOS (`17.1.1` / Android 17), supporting both **Launcher3 (`com.android.launcher3`)** and **Pixel Launcher (`com.google.android.apps.nexuslauncher`)**.
 
 ---
 
@@ -10,8 +10,8 @@ All core features, mod packs, UI/UX, glass shaders, icon/shape editors, previews
 
 - **Original Author:** [Mahmud0808 (DrDisagree)](https://github.com/Mahmud0808)
 - **Original Repository:** [https://github.com/Mahmud0808/PixelLauncherEnhanced](https://github.com/Mahmud0808/PixelLauncherEnhanced)
-- **Upstream Commit:** [`129a806`](https://github.com/Mahmud0808/PixelLauncherEnhanced/commit/129a806) (116 commits ahead of `v2.1.4`, including full Launcher3 support, resizable workspace folders, Compose menu glass, reworked Smart Drawer, Battery Saver solid backgrounds, and staggered unlock animations)
-- **Beta Compilation & Lunaris Dual-Launcher Integration:** **Made with love by @Yuki**
+- **Upstream Commit:** [`aaff0bb`](https://github.com/Mahmud0808/PixelLauncherEnhanced/commit/aaff0bb) (117 commits ahead of `v2.1.4`, including full Launcher3 support, stock-fitted resizable folders matching home icon size, Compose menu glass, reworked Smart Drawer, Battery Saver solid backgrounds, and staggered unlock animations)
+- **Beta Compilation & PenguinOS Integration:** **Made with love by @Yuki**
 - **Original Community & Support:** [Telegram (@DrDsProjects)](https://t.me/DrDsProjects) · [Crowdin Translators](https://crowdin.com/project/pixellauncher-enhanced)
 
 Additional ROM ecosystem credits:

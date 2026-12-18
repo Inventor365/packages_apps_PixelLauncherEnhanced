@@ -34,7 +34,8 @@
     <string name="dev_name" translatable="false">DrDisagree (Mahmud0808)</string>
     <string name="dev_bio">Original Author · Learner | Developer | Designer</string>
     <string name="yuki_credits_title">Made with love by @Yuki</string>
-    <string name="yuki_credits_desc">Beta build compiled from latest upstream source (Mahmud0808/PixelLauncherEnhanced) with Lunaris dual-launcher integration</string>
+    <string name="yuki_credits_desc">Beta build compiled from latest upstream source (Mahmud0808/PixelLauncherEnhanced) with PenguinOS ROM-native integration</string>
+
 
     <string name="buymeacoffee_title">Enjoying this app?</string>
     <string name="buymeacoffee_desc">Consider buying me a coffee</string>
