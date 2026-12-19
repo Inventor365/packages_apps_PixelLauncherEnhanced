@@ -1,6 +1,6 @@
 # Pixel Launcher Enhanced (ROM Integration)
 
-ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.18-yuki`, built from upstream `323007a`)** for YukiVerse / PixelOS 17, designed specifically for Pixel Launcher (`com.google.android.apps.nexuslauncher`).
+ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.19-yuki`, built from upstream `aaff0bb`)** for YukiVerse / PixelOS 17, designed specifically for Pixel Launcher (`com.google.android.apps.nexuslauncher`).
 
 ---
 
@@ -10,7 +10,7 @@ All core features, mod packs, UI/UX, glass shaders, icon/shape editors, previews
 
 - **Original Author:** [Mahmud0808 (DrDisagree)](https://github.com/Mahmud0808)
 - **Original Repository:** [https://github.com/Mahmud0808/PixelLauncherEnhanced](https://github.com/Mahmud0808/PixelLauncherEnhanced)
-- **Upstream Commit:** [`323007a`](https://github.com/Mahmud0808/PixelLauncherEnhanced/commit/323007a0c298894776b7ca60f8958e5ca866763e) (112 commits ahead of `v2.1.4`, including resizable folders, Compose menu glass, Smart Drawer rework, and Battery Saver solid backgrounds)
+- **Upstream Commit:** [`aaff0bb`](https://github.com/Mahmud0808/PixelLauncherEnhanced/commit/aaff0bbf4d5658df7014ad2d93d6f6f0bdbcd5b1) (117 commits ahead of `v2.1.4`, including folders that fit the screen like stock and match the home icon size, resizable folders, Compose menu glass, Smart Drawer rework, and Battery Saver solid backgrounds)
 - **ROM Integration & Unreleased Build:** **Made with love by @Yuki** (Yuki's Addons system-wide blur tuning UI, Recents/App Drawer glass hooks, and ROM-native LSPosed-free runtime)
 - **Original Community & Support:** [Telegram (@DrDsProjects)](https://t.me/DrDsProjects) · [Crowdin Translators](https://crowdin.com/project/pixellauncher-enhanced)
 
