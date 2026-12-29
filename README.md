@@ -1,6 +1,6 @@
 # Pixel Launcher Enhanced (ROM Integration)
 
-ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.19-beta-yuki`, built from upstream `9e7686b`)** for Lunaris AOSP (`16.2`), supporting **both Pixel Launcher (`com.google.android.apps.nexuslauncher`) and Lunaris Launcher (`com.android.launcher3`)** seamlessly across Quick Switch.
+ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.20-beta-yuki`, built from upstream `9e7686b`)** for Lunaris AOSP (`16.2`), supporting **both Pixel Launcher (`com.google.android.apps.nexuslauncher`) and Lunaris Launcher (`com.android.launcher3`)** seamlessly across Quick Switch.
 
 ---
 
@@ -26,7 +26,7 @@ Instead of requiring Magisk, Zygisk, or LSPosed, this integration pairs a minima
 
 ```mermaid
 flowchart LR
-    SW["Launcher Enhancements switch\n(persist.sys.launcher_enhancements)"]
+    SW["Launcher Enhancements switch\n(global setting launcher_enhancements)"]
     SW -->|"off (default)"| SKIP["No hooks loaded\nStock launcher"]
     SW -->|"on"| BOOT["ActivityThread.handleBindApplication\nPixelLauncherHookBootstrap.maybeInit()"]
     QS["Quick Switch\n(persist.sys.default_launcher)"] -->|"0: Lunaris Launcher\n1: Pixel Launcher"| BOOT
@@ -48,7 +48,7 @@ flowchart LR
    - Launcher restarts, app force-stop, sleep/screenshot/key gestures, status bar panel toggles, Running Services shortcut, and wallpaper glass streaming (`WallpaperManager.getWallpaperFile(FLAG_SYSTEM)` via `ModulePrefsProvider`) use privileged Android system APIs directly (with root shell fallback only if present).
 
 3. **Off by default, one switch**
-   - **Settings → Singularity → User Interface → Launcher Enhancements** (also in Quick Switch) sets `persist.sys.launcher_enhancements` and restarts the launcher. Unset means off.
+   - The switch is on top of the app's home page and in **Settings → Singularity → User Interface → Launcher Enhancements (PLE)** (also in Quick Switch). Both write the global setting `launcher_enhancements` and restart the launcher. Unset means off.
    - While it is off, `PixelLauncherHookBootstrap` returns before loading the runtime JAR or the app, so the launcher runs stock. The mod settings are kept.
    - Tapping the row opens Pixel Launcher Enhanced itself.
 

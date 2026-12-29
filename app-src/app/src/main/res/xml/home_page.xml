@@ -8,6 +8,12 @@
         app:iconSpaceReserved="false"
         app:isPreferenceVisible="false" />
 
+    <com.drdisagree.pixellauncherenhanced.ui.preferences.MasterSwitchPreference
+        android:key="enhancements_switch"
+        android:persistent="false"
+        android:title="@string/enhancements_switch_title"
+        app:iconSpaceReserved="false" />
+
     <com.drdisagree.pixellauncherenhanced.ui.preferences.DashboardHeroPreference
         android:key="dashboard_hero"
         app:iconSpaceReserved="false" />

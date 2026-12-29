@@ -16,6 +16,7 @@ import com.drdisagree.pixellauncherenhanced.data.common.Constants.XPOSED_HOOK_CH
 import com.drdisagree.pixellauncherenhanced.data.config.RPrefs
 import com.drdisagree.pixellauncherenhanced.ui.widgets.LauncherPreviewView
 import com.drdisagree.pixellauncherenhanced.utils.AppUtils
+import com.drdisagree.pixellauncherenhanced.utils.EnhancementsSwitch
 import com.drdisagree.pixellauncherenhanced.utils.LauncherUtils.restartLauncher
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -29,64 +30,98 @@ class DashboardHeroPreference(context: Context, attrs: AttributeSet?) : Preferen
         isSelectable = false
     }
 
+    /** The launcher is restarting after the switch was turned on. */
+    var starting = false
+        set(value) {
+            field = value
+            notifyChanged()
+        }
+
+    private enum class Status { OFF, STARTING, ACTIVE, INACTIVE }
+
+    private fun status(): Status = when {
+        !EnhancementsSwitch.isEnabled(context) -> Status.OFF
+        RPrefs.getBoolean(XPOSED_HOOK_CHECK, false) -> Status.ACTIVE
+        starting -> Status.STARTING
+        else -> Status.INACTIVE
+    }
+
     fun refresh() = notifyChanged()
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
         super.onBindViewHolder(holder)
         val root = holder.itemView
-        val active = RPrefs.getBoolean(XPOSED_HOOK_CHECK, false)
+        val status = status()
+        val failed = status == Status.INACTIVE
 
-        bindStatus(root, active)
+        bindStatus(root, status)
         bindLauncher(root)
-        bindSurface(root, active)
+        bindSurface(root, status)
 
         root.findViewById<TextView>(R.id.status_detail).apply {
-            visibility = if (active) View.GONE else View.VISIBLE
+            visibility = if (failed || status == Status.OFF) View.VISIBLE else View.GONE
             setText(
-                if (HookCheckPreference.bootlooped) R.string.xposed_module_bootlooped_desc
-                else R.string.xposed_module_disabled_desc
+                when {
+                    status == Status.OFF -> R.string.dashboard_status_off_desc
+                    HookCheckPreference.bootlooped -> R.string.xposed_module_bootlooped_desc
+                    else -> R.string.xposed_module_disabled_desc
+                }
             )
         }
-        root.findViewById<MaterialButton>(R.id.restart_button).setOnClickListener {
-            context.restartLauncher()
+        root.findViewById<MaterialButton>(R.id.restart_button).apply {
+            visibility = if (status == Status.OFF) View.GONE else View.VISIBLE
+            setOnClickListener { context.restartLauncher() }
         }
         root.findViewById<ImageButton>(R.id.status_info).apply {
-            visibility = if (active) View.GONE else View.VISIBLE
+            visibility = if (failed) View.VISIBLE else View.GONE
             imageTintList = ColorStateList.valueOf(MaterialColors.getColor(root, MaterialR.attr.colorOnErrorContainer))
             setOnClickListener { HookCheckPreference.showHelp(context) }
         }
         root.findViewById<LauncherPreviewView>(R.id.launcher_preview).refresh()
     }
 
-    private fun bindStatus(root: View, active: Boolean) {
+    private fun bindStatus(root: View, status: Status) {
         root.findViewById<TextView>(R.id.status_text).apply {
-            setText(if (active) R.string.dashboard_status_active else R.string.dashboard_status_inactive)
+            setText(
+                when (status) {
+                    Status.OFF -> R.string.dashboard_status_off
+                    Status.STARTING -> R.string.dashboard_status_starting
+                    Status.ACTIVE -> R.string.dashboard_status_active
+                    Status.INACTIVE -> R.string.dashboard_status_inactive
+                }
+            )
             setTextColor(
                 MaterialColors.getColor(
                     root,
-                    if (active) AppCompatR.attr.colorPrimary else AppCompatR.attr.colorError
+                    when (status) {
+                        Status.OFF -> MaterialR.attr.colorOnSurfaceVariant
+                        Status.INACTIVE -> AppCompatR.attr.colorError
+                        else -> AppCompatR.attr.colorPrimary
+                    }
                 )
             )
         }
     }
 
-    private fun bindSurface(root: View, active: Boolean) {
+    private fun bindSurface(root: View, status: Status) {
+        // Only a launcher that should run the hooks and does not is worth an alarm.
+        val normal = status != Status.INACTIVE
         val surface = MaterialColors.getColor(
             root,
-            if (active) MaterialR.attr.colorSurfaceContainer else MaterialR.attr.colorErrorContainer
+            if (normal) MaterialR.attr.colorSurfaceContainer else MaterialR.attr.colorErrorContainer
         )
         val content = MaterialColors.getColor(
             root,
-            if (active) MaterialR.attr.colorOnSurface else MaterialR.attr.colorOnErrorContainer
+            if (normal) MaterialR.attr.colorOnSurface else MaterialR.attr.colorOnErrorContainer
         )
         val secondary = MaterialColors.getColor(
             root,
-            if (active) MaterialR.attr.colorOnSurfaceVariant else MaterialR.attr.colorOnErrorContainer
+            if (normal) MaterialR.attr.colorOnSurfaceVariant else MaterialR.attr.colorOnErrorContainer
         )
 
         root.findViewById<MaterialCardView>(R.id.hero_card).apply {
             setCardBackgroundColor(surface)
-            if (active) {
+            if (normal) {
                 setOnClickListener(null)
                 isClickable = false
             } else {
@@ -96,8 +131,8 @@ class DashboardHeroPreference(context: Context, attrs: AttributeSet?) : Preferen
         root.findViewById<TextView>(R.id.launcher_name).setTextColor(content)
         root.findViewById<TextView>(R.id.launcher_version).setTextColor(content)
         root.findViewById<TextView>(R.id.status_detail).setTextColor(secondary)
-        if (!active) root.findViewById<TextView>(R.id.status_text).setTextColor(content)
-        root.findViewById<LauncherPreviewView>(R.id.launcher_preview).alpha = if (active) 1f else INACTIVE_PREVIEW_ALPHA
+        if (!normal) root.findViewById<TextView>(R.id.status_text).setTextColor(content)
+        root.findViewById<LauncherPreviewView>(R.id.launcher_preview).alpha = if (status == Status.ACTIVE) 1f else INACTIVE_PREVIEW_ALPHA
 
         root.findViewById<MaterialButton>(R.id.restart_button).apply {
             if (getTag(R.id.restart_button) == null) {
@@ -106,7 +141,7 @@ class DashboardHeroPreference(context: Context, attrs: AttributeSet?) : Preferen
             @Suppress("UNCHECKED_CAST")
             val defaults = getTag(R.id.restart_button) as List<ColorStateList?>
 
-            if (active) {
+            if (normal) {
                 backgroundTintList = defaults[0]
                 setTextColor(defaults[1])
                 iconTint = defaults[2]

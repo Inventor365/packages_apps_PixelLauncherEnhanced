@@ -82,6 +82,10 @@
     <string name="dashboard_app_drawer_desc">Tabs, layout and hidden apps</string>
     <string name="dashboard_icons_desc">Icon packs, size and themed icons</string>
     <string name="dashboard_recents_desc">Overview actions and look</string>
+    <string name="enhancements_switch_title">Use Launcher Enhancements (PLE)</string>
+    <string name="dashboard_status_off">Turned off</string>
+    <string name="dashboard_status_off_desc">Your launcher runs stock. Your tweaks are kept for when you turn this on.</string>
+    <string name="dashboard_status_starting">Turning on…</string>
     <string name="dashboard_status_active">Module active</string>
     <string name="dashboard_status_inactive">Module inactive</string>
     <string name="dashboard_launcher_missing">No supported launcher</string>
