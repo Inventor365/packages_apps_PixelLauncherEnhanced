@@ -85,6 +85,7 @@ import com.drdisagree.pixellauncherenhanced.data.common.PanelBackground
 import com.drdisagree.pixellauncherenhanced.data.glass.GlassShader
 import com.drdisagree.pixellauncherenhanced.data.glass.GlassStyle
 import com.drdisagree.pixellauncherenhanced.data.glass.GlassTarget
+import com.drdisagree.pixellauncherenhanced.data.glass.PerThread
 import com.drdisagree.pixellauncherenhanced.xposed.core.ModPack
 import com.drdisagree.pixellauncherenhanced.xposed.mods.LauncherUtils.Companion.reloadLauncher
 import com.drdisagree.pixellauncherenhanced.xposed.mods.toolkit.BatterySaverHelper
@@ -105,6 +106,7 @@ import com.drdisagree.pixellauncherenhanced.xposed.reflection.setExtraField
 import com.drdisagree.pixellauncherenhanced.xposed.reflection.setFieldSilently
 import com.drdisagree.pixellauncherenhanced.xposed.prefs.XPrefs.Xprefs
 import com.drdisagree.pixellauncherenhanced.xposed.core.LoadedPackage
+import com.drdisagree.pixellauncherenhanced.xposed.mods.toolkit.liveItems
 import java.lang.ref.WeakReference
 import java.util.Collections
 import java.util.WeakHashMap
@@ -114,8 +116,35 @@ class BlurPanels(context: Context) : ModPack(context) {
 
     private var dockBlurRadius = 0
     private var batterySaver = BatterySaverHelper.Config()
-    private val batterySaverPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val batterySaverPath = Path()
+    private class Scratch {
+        val batterySaverPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val batterySaverPath = Path()
+        val windowLocation = IntArray(2)
+        val maskBounds = Rect()
+        val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val popupFrostBounds = Rect()
+        val popupFrostRect = RectF()
+        val popupFrostPath = Path()
+        val popupFrostPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val popupJoinArrowPath = Path()
+        val pillAnchor = RectF()
+        val rect = RectF()
+        val panelRadii = FloatArray(8)
+        val shadowRect = RectF()
+        val shadowRadii = FloatArray(8)
+        val shadowPath = Path()
+        val panelFrame = RectF()
+        val frameBounds = RectF()
+        val sourceBounds = RectF()
+        val imageRect = RectF()
+        val contentRect = RectF()
+        val dockMembership = WeakHashMap<View, Pair<WeakReference<ViewParent>, Boolean>>()
+    }
+
+    private val scratches = PerThread { Scratch() }
+    private val scratch: Scratch get() = scratches.get()
+    private val batterySaverPaint get() = scratch.batterySaverPaint
+    private val batterySaverPath get() = scratch.batterySaverPath
     private var dockBlurTint = 0
     private var dockTintWidgetColor = false
     private var dockLiquid = false
@@ -132,16 +161,16 @@ class BlurPanels(context: Context) : ModPack(context) {
     private var customPaddingTop = false
     private var customPaddingBottom = false
     private var hidePageIndicator = false
-    private val windowLocation = IntArray(2)
-    private val maskBounds = Rect()
-    private val tintPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val windowLocation get() = scratch.windowLocation
+    private val maskBounds get() = scratch.maskBounds
+    private val tintPaint get() = scratch.tintPaint
     private val maskPaint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) }
-    private val popupFrostBounds = Rect()
-    private val popupFrostRect = RectF()
-    private val popupFrostPath = Path()
-    private val popupFrostPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val popupFrostBounds get() = scratch.popupFrostBounds
+    private val popupFrostRect get() = scratch.popupFrostRect
+    private val popupFrostPath get() = scratch.popupFrostPath
+    private val popupFrostPaint get() = scratch.popupFrostPaint
     private val popupJoinMaskPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
-    private val popupJoinArrowPath = Path()
+    private val popupJoinArrowPath get() = scratch.popupJoinArrowPath
     private var widgetBlurRadius = 0
     private var widgetBlurTint = 0
     private var widgetClearBackground = false
@@ -154,7 +183,7 @@ class BlurPanels(context: Context) : ModPack(context) {
     private var pillBlurRadius = 0
     private var pillBlurTint = 0
     private var pillStyle = GlassStyle.DEFAULT
-    private val pillAnchor = RectF()
+    private val pillAnchor get() = scratch.pillAnchor
     private var drawerSearchGlass = false
     private var drawerSearchLiquid = false
     private var drawerSearchBlurRadius = 0
@@ -203,17 +232,17 @@ class BlurPanels(context: Context) : ModPack(context) {
         findClass("com.android.launcher3.qsb.QsbWidgetHostView", suppressError = true)
     }
     private val hotseatClass: Class<*>? by lazy { findClass("com.android.launcher3.Hotseat", suppressError = true) }
-    private val hosts: MutableSet<View> = Collections.newSetFromMap(WeakHashMap())
-    private val rect = RectF()
-    private val panelRadii = FloatArray(8)
-    private val shadowRect = RectF()
-    private val shadowRadii = FloatArray(8)
-    private val shadowPath = Path()
-    private val panelFrame = RectF()
-    private val frameBounds = RectF()
-    private val sourceBounds = RectF()
-    private val imageRect = RectF()
-    private val contentRect = RectF()
+    private val hosts: MutableSet<View> = Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
+    private val rect get() = scratch.rect
+    private val panelRadii get() = scratch.panelRadii
+    private val shadowRect get() = scratch.shadowRect
+    private val shadowRadii get() = scratch.shadowRadii
+    private val shadowPath get() = scratch.shadowPath
+    private val panelFrame get() = scratch.panelFrame
+    private val frameBounds get() = scratch.frameBounds
+    private val sourceBounds get() = scratch.sourceBounds
+    private val imageRect get() = scratch.imageRect
+    private val contentRect get() = scratch.contentRect
     private var dockPanelOn = false
     private var wallpaperIsLight: Boolean? = null
     private var wallpaperListenerRegistered = false
@@ -286,7 +315,7 @@ class BlurPanels(context: Context) : ModPack(context) {
         }
 
         if (BatterySaverHelper.isBatterySaverKey(key.firstOrNull())) {
-            hosts.toList().forEach { it.post { it.refreshPanelHost() } }
+            hostSnapshot().forEach { it.post { it.refreshPanelHost() } }
             return
         }
 
@@ -320,12 +349,12 @@ class BlurPanels(context: Context) : ModPack(context) {
             OPTIONS_POPUP_BACKGROUND,
             OPTIONS_POPUP_BLUR_RADIUS,
             OPTIONS_POPUP_BLUR_TINT,
-            in PANEL_STYLE_KEYS -> hosts.toList().forEach { it.post { it.refreshPanelHost() } }
+            in PANEL_STYLE_KEYS -> hostSnapshot().forEach { it.post { it.refreshPanelHost() } }
 
             WIDGET_BACKGROUND,
             SEARCH_BAR_BACKGROUND,
             WIDGET_CLEAR_BACKGROUND -> {
-                hosts.toList().forEach { host ->
+                hostSnapshot().forEach { host ->
                     host.post {
                         if (host is ViewGroup && host.isWidgetHost() && !host.isSkippedSearchBar()) {
                             if (host.panelClear()) {
@@ -466,6 +495,15 @@ class BlurPanels(context: Context) : ModPack(context) {
             .hookMethod("onAttachedToWindow", "onLayout", "onThemeChanged")
             .suppressError()
             .runAfter { param -> (param.thisObject as? View)?.installSearchPanel() }
+
+        findClass("com.android.launcher3.qsb.QsbLayout", suppressError = true)
+            .hookMethod("setUpBackground")
+            .suppressError()
+            .runAfter { param ->
+                val inner = param.thisObject.getFieldSilently("inner") as? View ?: return@runAfter
+                (param.thisObject.callMethodSilently("getCornerRadius") as? Float)?.let { inner.setExtraField(SEARCH_CORNER, it) }
+                inner.installSearchPanel()
+            }
 
         val qsbOuterClass = findClass("com.android.launcher3.qsb.QsbOuterDrawable", suppressError = true)
         if (qsbOuterClass != null) {
@@ -627,7 +665,8 @@ class BlurPanels(context: Context) : ModPack(context) {
 
             if (pill.bounds.isEmpty) rect.set(0f, 0f, width.toFloat(), height.toFloat()) else rect.set(pill.bounds)
             if (rect.isEmpty) return@BlurPanelDrawable
-            val corner = (pill as? GradientDrawable)?.cornerRadius?.takeIf { it > 0f }
+            val corner = ((pill as? GradientDrawable)?.cornerRadius ?: getExtraFieldSilently(SEARCH_CORNER) as? Float)
+                ?.takeIf { it > 0f }
                 ?.let { minOf(it, rect.height() / 2f) }
                 ?: (rect.height() / 2f)
 
@@ -1470,7 +1509,7 @@ class BlurPanels(context: Context) : ModPack(context) {
             )
         }
         shadows.keys.removeAll { !it.isAttachedToWindow || !it.isShown }
-        host.updateWidgetShadows(shadows.values.toList())
+        host.updateWidgetShadows(shadows.values.liveItems())
     }
 
     private fun View.smartspaceHost(): ViewGroup? {
@@ -2223,7 +2262,7 @@ class BlurPanels(context: Context) : ModPack(context) {
                     wallpaperIsLight = colors?.let {
                         it.colorHints and WallpaperColors.HINT_SUPPORTS_DARK_TEXT != 0
                     }
-                    hosts.toList().forEach { it.postInvalidate() }
+                    hostSnapshot().forEach { it.postInvalidate() }
                 },
                 Handler(Looper.getMainLooper())
             )
@@ -2619,11 +2658,13 @@ class BlurPanels(context: Context) : ModPack(context) {
         )
     }
 
-    private val dockMembership = WeakHashMap<View, Pair<WeakReference<ViewParent>, Boolean>>()
+    private val dockMembership get() = scratch.dockMembership
 
     init {
         instance = WeakReference(this)
     }
+
+    private fun hostSnapshot(): List<View> = synchronized(hosts) { hosts.liveItems() }
 
     private val DrawableContainer.currentOrNull: Drawable?
         get() = current
@@ -2659,6 +2700,7 @@ class BlurPanels(context: Context) : ModPack(context) {
         private const val AI_MODE_BUTTON = "ai_mode_button"
         private const val INNER_PILL_ALPHA = 128
         private const val PANEL_COLOR = "plePanelColor"
+        private const val SEARCH_CORNER = "pleSearchCorner"
         private const val POPUP_FROST = "plePopupFrost"
         private const val POPUP_JOIN = "plePopupJoin"
         private const val COMPOSE_GLASS = "pleComposeGlass"

@@ -164,15 +164,6 @@ class FolderResize(context: Context) : ModPack(context) {
             }
 
         folderIconClass
-            .hookMethod("onLayout")
-            .suppressError()
-            .runAfter { param ->
-                if (!enabled) return@runAfter
-                val icon = param.thisObject as? ViewGroup ?: return@runAfter
-                if (icon.isMultiSpan()) icon.placeLabel()
-            }
-
-        folderIconClass
             .hookMethod("onTouchEvent")
             .suppressError()
             .runAround(before = { param ->
@@ -219,7 +210,10 @@ class FolderResize(context: Context) : ModPack(context) {
             .hookMethod("inflateFolderAndIcon")
             .suppressError()
             .runAfter { param ->
-                val icon = param.result as? View ?: return@runAfter
+                val icon = param.result as? ViewGroup ?: return@runAfter
+                icon.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                    if (icon.isMultiSpan()) icon.placeLabel()
+                }
                 val activity = icon.getFieldSilently("mActivity") ?: return@runAfter
                 val original = activity.callMethodSilently("getItemOnClickListener") as? View.OnClickListener
                     ?: return@runAfter
@@ -794,8 +788,9 @@ class FolderResize(context: Context) : ModPack(context) {
         }
 
         private fun animateResize(icon: View, list: ArrayList<Any?>, old: List<Pair<Any, FloatArray>>) {
-            (icon.getExtraFieldSilently(RESIZE_ANIMATION) as? ResizeAnimation)?.animator?.cancel()
+            val running = icon.getExtraFieldSilently(RESIZE_ANIMATION) as? ResizeAnimation
             icon.removeExtraField(RESIZE_ANIMATION)
+            running?.animator?.cancel()
             val from = icon.getExtraFieldSilently(LAST_RECT) as? RectF ?: return
             val fromCorner = icon.getExtraFieldSilently(LAST_CORNER) as? Float ?: return
             val lastBase = icon.getExtraFieldSilently(LAST_BASE) as? PointF ?: return
@@ -947,7 +942,7 @@ class FolderResize(context: Context) : ModPack(context) {
             }.getOrNull() ?: return false
 
             list.forEach { params ->
-                params.getFieldSilently("anim").getFieldSilently("mAnimator").callMethodSilently("cancel")
+                params.getFieldSilently("anim")?.getFieldSilently("mAnimator")?.callMethodSilently("cancel")
             }
             val hidden = list.filter { it.getFieldSilently("hidden") == true }.mapNotNull { it.getFieldSilently("item") }
             list.clear()

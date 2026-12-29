@@ -1,6 +1,6 @@
 # Pixel Launcher Enhanced (ROM Integration)
 
-ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.18-beta-yuki`, built from upstream `129a806`)** for Lunaris AOSP (`16.2`), supporting **both Pixel Launcher (`com.google.android.apps.nexuslauncher`) and Lunaris Launcher (`com.android.launcher3`)** seamlessly across Quick Switch.
+ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.19-beta-yuki`, built from upstream `9e7686b`)** for Lunaris AOSP (`16.2`), supporting **both Pixel Launcher (`com.google.android.apps.nexuslauncher`) and Lunaris Launcher (`com.android.launcher3`)** seamlessly across Quick Switch.
 
 ---
 
@@ -10,7 +10,7 @@ All core features, mod packs, UI/UX, glass shaders, icon/shape editors, previews
 
 - **Original Author:** [Mahmud0808 (DrDisagree)](https://github.com/Mahmud0808)
 - **Original Repository:** [https://github.com/Mahmud0808/PixelLauncherEnhanced](https://github.com/Mahmud0808/PixelLauncherEnhanced)
-- **Upstream Commit:** [`129a806`](https://github.com/Mahmud0808/PixelLauncherEnhanced/commit/129a806) (116 commits ahead of `v2.1.4`, including full Launcher3 support, resizable workspace folders, Compose menu glass, reworked Smart Drawer, Battery Saver solid backgrounds, and staggered unlock animations)
+- **Upstream Commit:** [`9e7686b`](https://github.com/Mahmud0808/PixelLauncherEnhanced/commit/9e7686b) (since `129a806`: hide the status bar clock on pages with a clock widget, apps hidden by the ROM listed with root, resized folder and glass fixes, hidden apps fixed on Lunaris Launcher, external display crash fixed)
 - **Beta Compilation & Lunaris Dual-Launcher Integration:** **Made with love by @Yuki**
 - **Original Community & Support:** [Telegram (@DrDsProjects)](https://t.me/DrDsProjects) · [Crowdin Translators](https://crowdin.com/project/pixellauncher-enhanced)
 
@@ -22,16 +22,17 @@ Additional ROM ecosystem credits:
 
 ## Architecture Overview
 
-Instead of requiring Magisk, Zygisk, or LSPosed, this integration pairs a minimal native ART hook bridge with a standalone `system_ext` runtime JAR loaded **only** inside Pixel Launcher's main process:
+Instead of requiring Magisk, Zygisk, or LSPosed, this integration pairs a minimal native ART hook bridge with a standalone `system_ext` runtime JAR loaded **only** inside the active launcher's main process, and only when the user turned it on:
 
 ```mermaid
 flowchart LR
-    QS["Quick Switch\n(persist.sys.default_launcher)"]
-    QS -->|"0: Lunaris Launcher"| SKIP["Hooks disabled\nUI warns user to switch"]
-    QS -->|"1: Pixel Launcher"| BOOT["ActivityThread.handleBindApplication\nPixelLauncherHookBootstrap.maybeInit()"]
+    SW["Launcher Enhancements switch\n(persist.sys.launcher_enhancements)"]
+    SW -->|"off (default)"| SKIP["No hooks loaded\nStock launcher"]
+    SW -->|"on"| BOOT["ActivityThread.handleBindApplication\nPixelLauncherHookBootstrap.maybeInit()"]
+    QS["Quick Switch\n(persist.sys.default_launcher)"] -->|"0: Lunaris Launcher\n1: Pixel Launcher"| BOOT
     BOOT -->|"Dynamically loads\n/system_ext/framework/ple-hook-runtime.jar"| RT["PixelLauncherHookEntry\nRomHookDispatcher + libxposed API 102\n+ RemotePrefsClient"]
     RT -->|"JNI"| ART["com.android.art\ndalvik.system.ArtHookBridge\nart/runtime/rom_hook.{h,cc}"]
-    RT -->|"Isolated PathClassLoader"| APP["PixelLauncherEnhanced.apk\n(47 ModPacks, platform-signed priv-app)"]
+    RT -->|"Isolated PathClassLoader"| APP["PixelLauncherEnhanced.apk\n(platform-signed priv-app)"]
 ```
 
 ### Key Differences from Upstream Xposed Module
@@ -39,16 +40,20 @@ flowchart LR
 1. **No LSPosed / Zygisk required**
    - `runtime/` builds `/system_ext/framework/ple-hook-runtime.jar` (intentionally **not** on global `PRODUCT_BOOT_JARS` so non-launcher apps never see any `io.github.libxposed` classes).
    - Implements `io.github.libxposed.api` (API 102) over the ROM's native `dalvik.system.ArtHookBridge` (`art/runtime/rom_hook.{h,cc}`) and `RemotePrefsClient` backed directly by `ModulePrefsProvider`.
-   - Zero hook overhead in every other process (`g_rom_hooks_active` remains `false` outside Pixel Launcher).
+   - Zero hook overhead in every other process (`g_rom_hooks_active` remains `false` outside the active launcher, and there too while the switch is off).
 
 2. **No Root (`su`) required**
    - Packaged as a platform-signed privileged app under `/system_ext/priv-app/PixelLauncherEnhanced/` with explicit `privapp-permissions` (`privapp_whitelist_com.drdisagree.pixellauncherenhanced.xml`).
    - Startup root checks and GitHub self-update prompts are removed.
    - Launcher restarts, app force-stop, sleep/screenshot/key gestures, status bar panel toggles, Running Services shortcut, and wallpaper glass streaming (`WallpaperManager.getWallpaperFile(FLAG_SYSTEM)` via `ModulePrefsProvider`) use privileged Android system APIs directly (with root shell fallback only if present).
 
-3. **Pixel Launcher Scope & Smart Quick Switch Detection**
-   - Scoped strictly to `com.google.android.apps.nexuslauncher` and gated on `persist.sys.default_launcher == 1`.
-   - When Lunaris Launcher (`0`) is selected, hooks do not load and both **Pixel Launcher Enhanced** and **Settings → Singularity → User Interface** warn the user with a one-tap **Open Quick Switch** action (`org.lunaris.settings.action.QUICKSWITCH`).
+3. **Off by default, one switch**
+   - **Settings → Singularity → User Interface → Launcher Enhancements** (also in Quick Switch) sets `persist.sys.launcher_enhancements` and restarts the launcher. Unset means off.
+   - While it is off, `PixelLauncherHookBootstrap` returns before loading the runtime JAR or the app, so the launcher runs stock. The mod settings are kept.
+   - Tapping the row opens Pixel Launcher Enhanced itself.
+
+4. **Both launchers**
+   - Hooks load only in the launcher Quick Switch selects: `com.google.android.apps.nexuslauncher` when `persist.sys.default_launcher` is `1`, `com.android.launcher3` when it is `0`.
 
 ---
 
@@ -65,7 +70,7 @@ packages/apps/PixelLauncherEnhanced/
 │   └── src/
 │       ├── io/github/libxposed/api/                           # Binary-compatible libxposed API 102 surface
 │       └── com/lunaris/ple/runtime/                           # ArtHookBridge dispatcher, RemotePrefsClient, entry
-└── app-src/                                                   # Adapted upstream v2.1.4 Gradle project
+└── app-src/                                                   # Adapted upstream Gradle project
 ```
 
 ---
@@ -77,7 +82,7 @@ This package relies on companion commits in:
 - `libcore` (`Inventor365/libcore`, branch `16.2`): `@hide dalvik.system.ArtHookBridge`
 - `frameworks/base` (`Inventor365/frameworks_base-lunaris`, branch `16.2`): `PixelLauncherHookBootstrap`, `ActivityThread`, `KnownPackages.PACKAGE_RECENTS`, QuickSwitch dynamic launcher resolution
 - `packages/apps/Settings` (`Inventor365/packages_apps_Settings-lunaris`, branch `16.2`): exported `Settings$QuickSwitchActivity` (`org.lunaris.settings.action.QUICKSWITCH`)
-- `packages/apps/Singularity` (`Inventor365/packages_apps_Singularity`, branch `16.2`): Pixel Launcher Enhancements entry with smart launcher detection & warning
+- `packages/apps/Singularity` (`Inventor365/packages_apps_Singularity`, branch `16.2`): Pixel Launcher Enhancements entry with its on/off switch
 - `vendor/pixel/launcher` (`Inventor365/vendor_pixel_launcher`, branch `16.2`): Evolution X `NexusLauncherRelease` prebuilt, permissions, and sysconfigs
 - `vendor/lineage` (`Inventor365/vendor_lineage`, branch `16.2`): `WITH_PIXEL_LAUNCHER` wiring and `bp4a` aconfig flags
 

@@ -39,6 +39,7 @@ import com.drdisagree.pixellauncherenhanced.xposed.reflection.setFieldSilently
 import com.drdisagree.pixellauncherenhanced.xposed.utils.DebugRecorder
 import com.drdisagree.pixellauncherenhanced.xposed.prefs.XPrefs.Xprefs
 import com.drdisagree.pixellauncherenhanced.xposed.core.LoadedPackage
+import com.drdisagree.pixellauncherenhanced.xposed.mods.toolkit.liveItems
 import java.lang.reflect.Modifier
 import java.lang.ref.WeakReference
 import java.text.Collator
@@ -576,7 +577,7 @@ class DrawerFolders(context: Context) : ModPack(context) {
                     if (param.result != null) return@runAfter
                     val id = param.args.firstOrNull() as? Int ?: return@runAfter
                     if (id !in (FOLDER_ID_BASE - MAX_FOLDER_ID)..<FOLDER_ID_BASE) return@runAfter
-                    param.result = folderHolders.values.toList()
+                    param.result = synchronized(folderHolders) { folderHolders.values.liveItems() }
                         .mapNotNull { it.getChildAt(0) }
                         .firstOrNull { it.tag.getFieldSilently("id") == id }
                 }
@@ -639,17 +640,17 @@ class DrawerFolders(context: Context) : ModPack(context) {
         hideFolderDim()
         val appsView = (scrim.parent as? ViewGroup)?.findViewByName("apps_view") ?: return null
         val root = appsView.rootView
-        val target = View(appsView.context).apply { alpha = 0f }
         val drawable = ColorDrawable(Color.BLACK).apply { alpha = 0 }
+        val target = object : View(appsView.context) {
+            override fun setAlpha(alpha: Float) {
+                super.setAlpha(alpha)
+                val value = (alpha.coerceIn(0f, 1f) * 255).roundToInt()
+                if (drawable.alpha != value) drawable.alpha = value
+            }
+        }.apply { alpha = 0f }
         val previous = appsView.foreground
-        val sync = ViewTreeObserver.OnPreDrawListener {
-            val alpha = (target.alpha.coerceIn(0f, 1f) * 255).roundToInt()
-            if (drawable.alpha != alpha) drawable.alpha = alpha
-            true
-        }
         appsView.foreground = drawable
-        root.viewTreeObserver.addOnPreDrawListener(sync)
-        return FolderDim(root, appsView, previous, drawable, target, sync).also { folderDim = it }
+        return FolderDim(root, appsView, previous, drawable, target).also { folderDim = it }
     }
 
     private fun hideFolderDimWhenFaded() {
@@ -676,7 +677,6 @@ class DrawerFolders(context: Context) : ModPack(context) {
     private fun hideFolderDim() {
         val dim = folderDim ?: return
         folderDim = null
-        dim.root.viewTreeObserver.removeOnPreDrawListener(dim.sync)
         if (dim.appsView.foreground === dim.drawable) dim.appsView.foreground = dim.previous
     }
 
@@ -691,8 +691,7 @@ class DrawerFolders(context: Context) : ModPack(context) {
         val appsView: View,
         val previous: Drawable?,
         val drawable: ColorDrawable,
-        val target: View,
-        val sync: ViewTreeObserver.OnPreDrawListener
+        val target: View
     )
 
     private fun startDrawerDrag(view: View, folderInfo: Any?): Boolean {
@@ -791,7 +790,7 @@ class DrawerFolders(context: Context) : ModPack(context) {
 
     private fun drawerFolderIcon(packageName: String): View? {
         val visible = Rect()
-        return folderHolders.values.toList().firstNotNullOfOrNull { container ->
+        return synchronized(folderHolders) { folderHolders.values.liveItems() }.firstNotNullOfOrNull { container ->
             val icon = container.getChildAt(0) ?: return@firstNotNullOfOrNull null
             val entry = icon.getExtraFieldSilently(FOLDER_ENTRY) as? FolderEntry ?: return@firstNotNullOfOrNull null
             if (entry.components.none { it?.packageName == packageName }) return@firstNotNullOfOrNull null
@@ -818,7 +817,7 @@ class DrawerFolders(context: Context) : ModPack(context) {
     private fun Array<Any?>.drawerFolderItem(): Any? = firstOrNull { isDrawerFolderItem(it) }
 
     private fun refreshLists() {
-        appLists.toList().forEach { it.callMethodSilently("onAppsUpdated") }
+        appLists.liveItems().forEach { it.callMethodSilently("onAppsUpdated") }
     }
 
     private fun Any?.isScrimView(): Boolean = this?.javaClass?.name?.endsWith("ScrimView") == true
