@@ -1,6 +1,6 @@
 # Pixel Launcher Enhanced (ROM Integration)
 
-ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.20-beta-yuki`, built from upstream `9e7686b`)** for Lunaris AOSP (`16.2`), supporting **both Pixel Launcher (`com.google.android.apps.nexuslauncher`) and Lunaris Launcher (`com.android.launcher3`)** seamlessly across Quick Switch.
+ROM-native, **LSPosed-free** and **root-free** integration of **Pixel Launcher Enhanced (`v2.1.21-beta-yuki`, built from upstream `9e7686b`)** for Lunaris AOSP (`16.2`), supporting **both Pixel Launcher (`com.google.android.apps.nexuslauncher`) and Lunaris Launcher (`com.android.launcher3`)** seamlessly across Quick Switch.
 
 ---
 
@@ -46,6 +46,7 @@ flowchart LR
    - Packaged as a platform-signed privileged app under `/system_ext/priv-app/PixelLauncherEnhanced/` with explicit `privapp-permissions` (`privapp_whitelist_com.drdisagree.pixellauncherenhanced.xml`).
    - Startup root checks and GitHub self-update prompts are removed.
    - Launcher restarts, app force-stop, sleep/screenshot/key gestures, status bar panel toggles, Running Services shortcut, and wallpaper glass streaming (`WallpaperManager.getWallpaperFile(FLAG_SYSTEM)` via `ModulePrefsProvider`) use privileged Android system APIs directly (with root shell fallback only if present).
+   - Backing up and restoring the home screen layout goes through the launcher itself (`LauncherLayoutBridge` in the launcher, `LauncherLink` in the app), so Launcher Enhancements has to be on. Root is only the fallback.
 
 3. **Off by default, one switch**
    - The switch is on top of the app's home page and in **Settings → Singularity → User Interface → Launcher Enhancements (PLE)** (also in Quick Switch). Both write the global setting `launcher_enhancements` and restart the launcher. Unset means off.

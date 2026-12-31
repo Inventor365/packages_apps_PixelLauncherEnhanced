@@ -65,16 +65,22 @@ object FullBackup {
             throw BackupException(R.string.full_invalid_file)
         }
 
-        HomeLayoutBackup.stopLauncher()
-        SettingsBackup.restoreBytes(settings)
-        DrawerLayoutBackup.restoreBytes(drawer)
+        var settingsRestored = false
+        val restoreSettings = {
+            SettingsBackup.restoreBytes(settings)
+            DrawerLayoutBackup.restoreBytes(drawer)
+            settingsRestored = true
+        }
 
-        try {
-            HomeLayoutBackup.restoreBytes(context, home)
+        val homeError = try {
+            HomeLayoutBackup.restoreBytes(context, home, restoreSettings)
             null
         } catch (e: BackupException) {
             e
         }
+
+        if (!settingsRestored) restoreSettings()
+        homeError
     }
 
     private fun ZipOutputStream.putEntry(name: String, bytes: ByteArray) {

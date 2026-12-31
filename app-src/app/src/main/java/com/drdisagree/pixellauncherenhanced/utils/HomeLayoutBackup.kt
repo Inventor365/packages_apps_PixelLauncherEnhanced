@@ -25,11 +25,11 @@ import com.drdisagree.pixellauncherenhanced.data.common.Constants.NO_DRAWER_AUTO
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.NO_DRAWER_FIRST_SCREEN
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.NO_DRAWER_MODE
 import com.drdisagree.pixellauncherenhanced.data.common.Constants.PIXEL_LAUNCHER_PACKAGE
+import com.drdisagree.pixellauncherenhanced.data.common.LauncherLayoutFiles
 import com.drdisagree.pixellauncherenhanced.data.config.RPrefs
 import com.drdisagree.pixellauncherenhanced.utils.AppUtils.isLauncher3
 import com.drdisagree.pixellauncherenhanced.utils.AppUtils.isPixelLauncher
 import com.drdisagree.pixellauncherenhanced.utils.LauncherUtils.resetBootloopProtectorForPackage
-import com.topjohnwu.superuser.Shell
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -43,11 +43,6 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 object HomeLayoutBackup {
-
-    private class LauncherTarget(val packageName: String) {
-        val dataDir = "/data/user/${Process.myUid() / 100000}/$packageName"
-        val databasesDir = "$dataDir/databases"
-    }
 
     val defaultFileName: String
         get() = "PLE_HomeLayout_" +
@@ -67,17 +62,18 @@ object HomeLayoutBackup {
     }
 
     suspend fun backupBytes(context: Context): ByteArray = withContext(Dispatchers.IO) {
-        val launcher = currentLauncher()
+        val launcherPackage = currentLauncher()
+        val access = LauncherLayoutAccess.open(context, launcherPackage)
         val workDir = createWorkDir(context)
 
         try {
-            val dbName = currentDbName(launcher)
-            val database = pullDatabase(launcher, dbName, File(workDir, DB_ENTRY))
+            val dbName = access.databaseName()
+            val database = File(workDir, DB_ENTRY).also { access.pull(dbName, it) }
             val dbVersion = openDatabase(database).use { it.version }
 
             val metadata = JSONObject().apply {
                 put(KEY_FORMAT_VERSION, FORMAT_VERSION)
-                put(KEY_LAUNCHER_PACKAGE, launcher.packageName)
+                put(KEY_LAUNCHER_PACKAGE, launcherPackage)
                 put(KEY_DB_NAME, dbName)
                 put(KEY_DB_VERSION, dbVersion)
                 put(KEY_NO_DRAWER_MODE, RPrefs.getBoolean(NO_DRAWER_MODE))
@@ -110,14 +106,20 @@ object HomeLayoutBackup {
         restoreBytes(context, bytes)
     }
 
-    suspend fun restoreBytes(context: Context, bytes: ByteArray) = withContext(Dispatchers.IO) {
-        val launcher = currentLauncher()
+    /** [alongside] restores whatever else has to be in place when the launcher starts again. */
+    suspend fun restoreBytes(
+        context: Context,
+        bytes: ByteArray,
+        alongside: () -> Unit = {}
+    ) = withContext(Dispatchers.IO) {
+        val launcherPackage = currentLauncher()
+        val access = LauncherLayoutAccess.open(context, launcherPackage)
         val workDir = createWorkDir(context)
 
         try {
             val staged = File(workDir, DB_ENTRY)
             val metadata = extractBackup(bytes, staged)
-            val dbName = currentDbName(launcher)
+            val dbName = access.databaseName()
             val backupDbName = metadata.getString(KEY_DB_NAME)
 
             if (backupDbName != dbName) {
@@ -128,7 +130,7 @@ object HomeLayoutBackup {
                 )
             }
 
-            val current = pullDatabase(launcher, dbName, File(workDir, CURRENT_DB))
+            val current = File(workDir, CURRENT_DB).also { access.pull(dbName, it) }
             val (currentVersion, currentWidgetIds) = openDatabase(current).use { db ->
                 db.version to db.queryInts(
                     "SELECT appWidgetId FROM favorites WHERE itemType = $ITEM_TYPE_WIDGET"
@@ -160,19 +162,20 @@ object HomeLayoutBackup {
                 )
             }
 
-            stopLauncher(launcher)
-            layoutPrefs?.let { prefs ->
-                val editor = RPrefs.getPrefs.edit()
-                PrefsSnapshot.apply(editor, prefs) { it in LAYOUT_KEYS }
-                if (!editor.commit()) throw BackupException(R.string.home_layout_failed)
-            }
-            RPrefs.clearPrefs(NO_DRAWER_FIRST_SCREEN, NO_DRAWER_AUTO_SCREENS)
-            if (noDrawerMode && firstModScreen != null) {
-                RPrefs.putInt(NO_DRAWER_FIRST_SCREEN, firstModScreen)
-            }
+            access.replace(dbName, staged) {
+                alongside()
+                layoutPrefs?.let { prefs ->
+                    val editor = RPrefs.getPrefs.edit()
+                    PrefsSnapshot.apply(editor, prefs) { it in LAYOUT_KEYS }
+                    if (!editor.commit()) throw BackupException(R.string.home_layout_failed)
+                }
+                RPrefs.clearPrefs(NO_DRAWER_FIRST_SCREEN, NO_DRAWER_AUTO_SCREENS)
+                if (noDrawerMode && firstModScreen != null) {
+                    RPrefs.putInt(NO_DRAWER_FIRST_SCREEN, firstModScreen)
+                }
 
-            resetBootloopProtectorForPackage(launcher.packageName)
-            pushDatabase(launcher, dbName, staged)
+                resetBootloopProtectorForPackage(launcherPackage)
+            }
         } finally {
             workDir.deleteRecursively()
         }
@@ -296,62 +299,12 @@ object HomeLayoutBackup {
         return result
     }
 
-    private fun currentLauncher(): LauncherTarget {
+    private fun currentLauncher(): String {
         return when {
-            isPixelLauncher -> LauncherTarget(PIXEL_LAUNCHER_PACKAGE)
-            isLauncher3 -> LauncherTarget(LAUNCHER3_PACKAGE)
+            isPixelLauncher -> PIXEL_LAUNCHER_PACKAGE
+            isLauncher3 -> LAUNCHER3_PACKAGE
             else -> throw BackupException(R.string.home_layout_no_launcher)
         }
-    }
-
-    private fun currentDbName(launcher: LauncherTarget): String {
-        val prefs = Shell.cmd("cat '${launcher.dataDir}/shared_prefs/$LAUNCHER_PREFS_FILE'")
-            .exec()
-            .out
-            .joinToString("\n")
-
-        val fromPrefs = DB_FILE_PREF_REGEX.find(prefs)?.groupValues?.get(1)
-        val databases = Shell.cmd("ls -t '${launcher.databasesDir}'").exec().out
-
-        return fromPrefs?.takeIf { it in databases }
-            ?: databases.firstOrNull { LAYOUT_DB_REGEX.matches(it) }
-            ?: throw BackupException(R.string.home_layout_failed)
-    }
-
-    private fun pullDatabase(launcher: LauncherTarget, dbName: String, target: File): File {
-        val wal = File(target.path + "-wal")
-        target.createNewFile()
-        wal.createNewFile()
-
-        val source = "${launcher.databasesDir}/$dbName"
-        Shell.cmd(
-            "cat '$source' > '${target.path}'",
-            "if [ -f '$source-wal' ]; then cat '$source-wal' > '${wal.path}'; fi"
-        ).exec()
-
-        if (wal.length() == 0L) wal.delete()
-        if (target.length() == 0L) throw BackupException(R.string.home_layout_failed)
-
-        return target
-    }
-
-    fun stopLauncher() = stopLauncher(currentLauncher())
-
-    private fun stopLauncher(launcher: LauncherTarget) {
-        if (!Shell.cmd("am force-stop ${launcher.packageName}").exec().isSuccess) {
-            throw BackupException(R.string.home_layout_failed)
-        }
-    }
-
-    private fun pushDatabase(launcher: LauncherTarget, dbName: String, staged: File) {
-        val target = "${launcher.databasesDir}/$dbName"
-        val result = Shell.cmd(
-            "am force-stop ${launcher.packageName}",
-            "rm -f '$target-wal' '$target-shm' '$target-journal'",
-            "cat '${staged.path}' > '$target'"
-        ).exec()
-
-        if (!result.isSuccess) throw BackupException(R.string.home_layout_failed)
     }
 
     private fun openDatabase(file: File): SQLiteDatabase {
@@ -380,7 +333,7 @@ object HomeLayoutBackup {
     private fun gridLabel(dbName: String): String {
         if (dbName == DEFAULT_GRID_DB) return "5x5"
 
-        return LAYOUT_DB_REGEX.matchEntire(dbName)
+        return LauncherLayoutFiles.DATABASE_NAME.matchEntire(dbName)
             ?.groupValues
             ?.takeIf { it[1].isNotEmpty() }
             ?.let { "${it[1]}x${it[2]}" }
@@ -391,7 +344,6 @@ object HomeLayoutBackup {
     private const val DB_ENTRY = "launcher.db"
     private const val CURRENT_DB = "current.db"
     private const val METADATA_ENTRY = "metadata.json"
-    private const val LAUNCHER_PREFS_FILE = "com.android.launcher3.prefs.xml"
     private const val DEFAULT_GRID_DB = "launcher.db"
 
     private const val KEY_FORMAT_VERSION = "formatVersion"
@@ -427,7 +379,4 @@ object HomeLayoutBackup {
         NO_DRAWER_ARRANGEMENT,
         NO_DRAWER_AUTO_FILL
     )
-
-    private val DB_FILE_PREF_REGEX = Regex("<string name=\"migration_src_db_file\">([^<]+)</string>")
-    private val LAYOUT_DB_REGEX = Regex("launcher(?:_(\\d+)_by_(\\d+))?\\.db")
 }

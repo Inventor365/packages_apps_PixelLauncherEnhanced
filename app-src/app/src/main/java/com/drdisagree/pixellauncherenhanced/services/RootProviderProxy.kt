@@ -13,8 +13,10 @@ import android.os.RemoteException
 import android.os.SystemClock
 import android.view.InputEvent
 import android.view.KeyEvent
+import com.drdisagree.pixellauncherenhanced.ILauncherLayout
 import com.drdisagree.pixellauncherenhanced.IRootProviderProxy
 import com.drdisagree.pixellauncherenhanced.R
+import com.drdisagree.pixellauncherenhanced.utils.LauncherLink
 import com.drdisagree.pixellauncherenhanced.utils.RootShell
 import com.topjohnwu.superuser.Shell
 
@@ -50,6 +52,11 @@ class RootProviderProxy : Service() {
             } catch (_: Throwable) {
                 arrayOfNulls(0)
             }
+        }
+
+        @Throws(RemoteException::class)
+        override fun registerLauncherLayout(layout: ILauncherLayout) {
+            LauncherLink.attach(ensureSecurity(Binder.getCallingUid()), layout)
         }
 
         private fun handlePrivilegedCommand(raw: String): Array<String>? {
@@ -171,9 +178,9 @@ class RootProviderProxy : Service() {
         }
 
         @Throws(RemoteException::class)
-        private fun ensureSecurity(uid: Int) {
+        private fun ensureSecurity(uid: Int): String {
             for (packageName in packageManager.getPackagesForUid(uid).orEmpty()) {
-                if (rootAllowedPacks.contains(packageName)) return
+                if (rootAllowedPacks.contains(packageName)) return packageName
             }
 
             throw RemoteException("Caller uid $uid is not allowed to use privileged proxy")

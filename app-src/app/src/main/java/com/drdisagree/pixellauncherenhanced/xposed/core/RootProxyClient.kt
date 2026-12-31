@@ -89,6 +89,9 @@ object RootProxyClient : ServiceConnection {
     override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
         val connected = IRootProviderProxy.Stub.asInterface(service)
         proxy = connected
+        executor.execute {
+            runCatching { connected.registerLauncherLayout(LauncherLayoutBridge) }.onFailure { log(this, it) }
+        }
 
         synchronized(queue) {
             while (queue.isNotEmpty()) {

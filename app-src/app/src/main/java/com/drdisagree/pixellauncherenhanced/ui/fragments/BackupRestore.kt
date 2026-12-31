@@ -133,6 +133,19 @@ class BackupRestore : ControlledPreferenceFragmentCompat() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        val message = messageAfterRecreate ?: return
+        messageAfterRecreate = null
+        view?.post { activity?.let { Messages.show(it, message, long = true) } }
+    }
+
+    // A message shown before the activity is recreated goes away with it.
+    private fun recreateWithMessage(message: String) {
+        messageAfterRecreate = message
+        activity?.recreate()
+    }
+
     private fun chooseFullBackupOptions() {
         var checked = true
         val context = requireContext()
@@ -174,15 +187,17 @@ class BackupRestore : ControlledPreferenceFragmentCompat() {
             val message = try {
                 val homeError = FullBackup.restore(context, uri)
                 context.restartLauncher()
-                activity?.recreate()
-                if (homeError == null) {
-                    context.getString(R.string.full_restore_success)
-                } else {
-                    context.getString(
-                        R.string.full_restore_home_skipped,
-                        context.getString(homeError.messageRes, *homeError.formatArgs)
-                    )
-                }
+                recreateWithMessage(
+                    if (homeError == null) {
+                        context.getString(R.string.full_restore_success)
+                    } else {
+                        context.getString(
+                            R.string.full_restore_home_skipped,
+                            context.getString(homeError.messageRes, *homeError.formatArgs)
+                        )
+                    }
+                )
+                return@launch
             } catch (e: BackupException) {
                 context.getString(e.messageRes, *e.formatArgs)
             } catch (e: Exception) {
@@ -253,10 +268,7 @@ class BackupRestore : ControlledPreferenceFragmentCompat() {
             positive = ExpressiveDialog.Action(getString(R.string.restore_home_layout_button)) {
                 runBackupTask(
                     successRes = R.string.settings_restore_success,
-                    onSuccess = {
-                        it.restartLauncher()
-                        activity?.recreate()
-                    }
+                    recreate = true
                 ) {
                     SettingsBackup.restore(it, uri)
                 }
@@ -300,7 +312,7 @@ class BackupRestore : ControlledPreferenceFragmentCompat() {
 
     private fun runBackupTask(
         @StringRes successRes: Int,
-        onSuccess: (Context) -> Unit = {},
+        recreate: Boolean = false,
         task: suspend (Context) -> Unit
     ) {
         val context = requireContext().applicationContext
@@ -308,7 +320,11 @@ class BackupRestore : ControlledPreferenceFragmentCompat() {
         lifecycleScope.launch {
             val message = try {
                 task(context)
-                onSuccess(context)
+                if (recreate) {
+                    context.restartLauncher()
+                    recreateWithMessage(context.getString(successRes))
+                    return@launch
+                }
                 context.getString(successRes)
             } catch (e: BackupException) {
                 context.getString(e.messageRes, *e.formatArgs)
@@ -321,6 +337,8 @@ class BackupRestore : ControlledPreferenceFragmentCompat() {
     }
 
     companion object {
+        private var messageAfterRecreate: String? = null
+
         private val BACKUP_MIME_TYPES = arrayOf("application/octet-stream", "*/*")
         private const val BACKUP_HEADER_SIZE = 16
         private const val CARD_FULL = "xposed_backupcardfull"
